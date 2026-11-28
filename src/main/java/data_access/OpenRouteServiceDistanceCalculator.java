@@ -14,8 +14,7 @@ import com.google.gson.JsonArray;
 public class OpenRouteServiceDistanceCalculator implements DistanceCalculator {
   private final HttpClient client = HttpClient.newHttpClient();
   private static final String BASE_URL =
-      "https://api.openrouteservice.org/v2/directions/foot-walking";
-
+      "https://api.heigit.org/openrouteservice/v2/directions/foot-walking";
 
   @Override
   public double calculateDistance(double startLatitude, double startLongitude, double endLatitude, double endLongitude) {
