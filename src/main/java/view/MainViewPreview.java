@@ -1,13 +1,28 @@
 package view;
 
+import data_access.JsonBuildingRepository;
+import data_access.OpenRouteServiceDistanceCalculator;
+import entity.Building;
+import entity.FoodEvent;
+import entity.FoodType;
+import entity.Location;
+import entity.Subject;
+import interface_adapter.browse_food.BrowseFoodController;
+import interface_adapter.browse_food.BrowseFoodPresenter;
 import interface_adapter.browse_food.BrowseFoodViewModel;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import use_case.browse_food.BrowseFoodInteractor;
+import use_case.browse_food.FoodEventRepository;
 import view.browse_food.BrowseFoodView;
 
-/** Runs the Swing UI without compiling unfinished team features. */
+/** Runs the browse food use case independently of unfinished features. */
 public final class MainViewPreview {
+
   private MainViewPreview() {
   }
 
@@ -18,7 +33,8 @@ public final class MainViewPreview {
    */
   public static void main(String[] args) {
     try {
-      UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+      UIManager.setLookAndFeel(
+          UIManager.getCrossPlatformLookAndFeelClassName());
     } catch (Exception exception) {
       exception.printStackTrace();
     }
@@ -26,13 +42,131 @@ public final class MainViewPreview {
     SwingUtilities.invokeLater(() -> {
       JFrame frame = new JFrame("FreeFood Tracker");
 
-      BrowseFoodViewModel viewModel = new BrowseFoodViewModel();
-      frame.setContentPane(new MainView(new BrowseFoodView(viewModel)));
+      // Load campus building data.
+      JsonBuildingRepository buildingRepository =
+          new JsonBuildingRepository();
 
+      List<Building> buildings =
+          buildingRepository.getAllBuildings();
+
+      // Create temporary food events for integration testing.
+      List<FoodEvent> previewEvents = createPreviewEvents(buildings);
+
+      FoodEventRepository repository = () -> previewEvents;
+
+      // Create the distance calculation service.
+      OpenRouteServiceDistanceCalculator distanceCalculator =
+          new OpenRouteServiceDistanceCalculator();
+
+      // Create the interface adapters and use case.
+      BrowseFoodViewModel viewModel = new BrowseFoodViewModel();
+
+      BrowseFoodPresenter presenter =
+          new BrowseFoodPresenter(viewModel);
+
+      BrowseFoodInteractor interactor =
+          new BrowseFoodInteractor(
+              repository,
+              presenter,
+              distanceCalculator);
+
+      BrowseFoodController controller =
+          new BrowseFoodController(interactor);
+
+      // Create and connect the Swing view.
+      BrowseFoodView browseFoodView =
+          new BrowseFoodView(viewModel, controller, buildings);
+
+      frame.setContentPane(new MainView(browseFoodView));
       frame.setSize(1000, 650);
       frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
       frame.setLocationRelativeTo(null);
+
+      // Load all available events when the application starts.
+      controller.execute(
+          "",
+          "",
+          Set.of(),
+          Set.of(),
+          false,
+          null,
+          null,
+          null);
+
       frame.setVisible(true);
     });
+  }
+
+  /**
+   * Creates sample food events for integration testing.
+   *
+   * @param buildings the available campus buildings
+   * @return the sample food events
+   */
+  private static List<FoodEvent> createPreviewEvents(
+      List<Building> buildings) {
+
+    Building bahen = findBuilding(
+        buildings, "Bahen Centre for Information Technology");
+
+    Building robarts = findBuilding(
+        buildings, "John P. Robarts Library Building");
+
+    Building sidneySmith = findBuilding(
+        buildings, "Sidney Smith Hall");
+
+    LocalDateTime now = LocalDateTime.now();
+
+    FoodEvent pizza = new FoodEvent(
+        "preview-001",
+        "Free Pizza",
+        "Free pizza at a computer science student event.",
+        new Location(bahen, "1170"),
+        Set.of(FoodType.MEAL),
+        Set.of(Subject.COMPUTER_SCIENCE),
+        false,
+        now.minusMinutes(10),
+        now.plusHours(2));
+
+    FoodEvent snacks = new FoodEvent(
+        "preview-002",
+        "Free Snacks",
+        "Cookies and snacks available during a study session.",
+        new Location(robarts, "301"),
+        Set.of(FoodType.SNACK, FoodType.DESSERT),
+        Set.of(Subject.GENERAL),
+        false,
+        now.minusMinutes(20),
+        now.plusHours(1));
+
+    FoodEvent coffee = new FoodEvent(
+        "preview-003",
+        "Free Coffee",
+        "Coffee available at a mathematics networking event.",
+        new Location(sidneySmith, "1080"),
+        Set.of(FoodType.DRINK),
+        Set.of(Subject.MATHEMATICS),
+        true,
+        now.minusMinutes(30),
+        now.plusHours(3));
+
+    return List.of(pizza, snacks, coffee);
+  }
+
+  /**
+   * Finds a campus building by its name.
+   *
+   * @param buildings the available buildings
+   * @param name the building name
+   * @return the matching building
+   */
+  private static Building findBuilding(
+      List<Building> buildings, String name) {
+
+    return buildings.stream()
+        .filter(building -> building.getBuildingName().equals(name))
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException(
+            "Building not found: " + name));
   }
 }

@@ -163,18 +163,18 @@ public class BrowseFoodView extends JPanel
         BorderFactory.createLineBorder(new Color(220, 228, 240)),
         BorderFactory.createEmptyBorder(10, 12, 10, 12)));
 
-    JComboBox<String> sortBox = new JComboBox<>(new String[] {
-        "Sort By (Coming Soon)",
-        "Newest First",
-        "Nearest First",
-        "Location (A-Z)"
-    });
-
-    sortBox.setPreferredSize(new Dimension(180, 40));
-    sortBox.setEnabled(false);
+//    JComboBox<String> sortBox = new JComboBox<>(new String[] {
+//        "Sort By (Coming Soon)",
+//        "Newest First",
+//        "Nearest First",
+//        "Location (A-Z)"
+//    });
+//
+//    sortBox.setPreferredSize(new Dimension(180, 40));
+//    sortBox.setEnabled(false);
 
     searchRow.add(searchField, BorderLayout.CENTER);
-    searchRow.add(sortBox, BorderLayout.EAST);
+//    searchRow.add(sortBox, BorderLayout.EAST);
 
     // Row 2: Main filters.
     JPanel optionsRow = new JPanel(new GridLayout(1, 4, 14, 0));
