@@ -1,5 +1,6 @@
 package view;
 
+import interface_adapter.browse_food.BrowseFoodViewModel;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -24,7 +25,10 @@ public final class MainViewPreview {
 
     SwingUtilities.invokeLater(() -> {
       JFrame frame = new JFrame("FreeFood Tracker");
-      frame.setContentPane(new MainView(new BrowseFoodView()));
+
+      BrowseFoodViewModel viewModel = new BrowseFoodViewModel();
+      frame.setContentPane(new MainView(new BrowseFoodView(viewModel)));
+
       frame.setSize(1000, 650);
       frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
       frame.setLocationRelativeTo(null);
