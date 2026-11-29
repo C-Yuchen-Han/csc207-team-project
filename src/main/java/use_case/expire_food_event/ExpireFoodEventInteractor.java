@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Interactor responsible for removing expired food events from active listings.
-  */
+ */
 public class ExpireFoodEventInteractor implements ExpireFoodEventInputBoundary {
 
     private final ExpireFoodEventDataAccessInterface dataAccess;
