@@ -31,6 +31,7 @@ public class ExpireFoodEventInteractor implements ExpireFoodEventInputBoundary {
             }
         }
 
+
         presenter.prepareSuccessView(new ExpireFoodEventOutputData());
     }
 }
