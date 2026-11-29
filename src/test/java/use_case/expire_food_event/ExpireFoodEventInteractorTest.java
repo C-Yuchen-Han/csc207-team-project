@@ -16,10 +16,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * This test aims for testing four things:
- * - whether expired food event is removed from active list
- * - check the non-expired food event is in the active list
- * - food event which expire_At == null will not be removed from active list
+ Unit tests for ExpireFoodEventInteractor, verifying that:
+ * - Expired food events are removed from the active list.
+ * - Non-expired food events remain in the active list.
+ * - Food events with expiresAt == null are not removed from the active list.
  */
 
 public class ExpireFoodEventInteractorTest {
