@@ -7,11 +7,11 @@ import entity.FoodEvent;
  */
 public interface CreateFoodDataAccessInterface {
 
-    /**
-     * Saves a food event.
-     *
-     * @param event the food event to be saved
-     */
-    void save(FoodEvent event);
+  /**
+   * Saves a food event.
+   *
+   * @param event the food event to be saved
+   */
+  void save(FoodEvent event);
 
 }
