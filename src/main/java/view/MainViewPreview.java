@@ -1,5 +1,7 @@
 package view;
 
+import data_access.InMemoryNotificationPreferenceRepository;
+import data_access.InMemoryNotificationRepository;
 import data_access.JsonBuildingRepository;
 import data_access.OpenRouteServiceDistanceCalculator;
 import entity.Building;
@@ -18,9 +20,14 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import use_case.browse_food.BrowseFoodInteractor;
 import use_case.browse_food.FoodEventRepository;
+import use_case.generate_notification.GenerateNotificationInteractor;
+import use_case.manage_notification.ManageNotificationInteractor;
+import use_case.notification_preferences.NotificationPreferenceInteractor;
 import view.browse_food.BrowseFoodView;
+import view.notification.NotificationView;
 
-/** Runs the browse food use case independently of unfinished features. */
+
+/** Runs the browse food and notification use cases independently of unfinished features. */
 public final class MainViewPreview {
 
   private MainViewPreview() {
@@ -77,7 +84,11 @@ public final class MainViewPreview {
       BrowseFoodView browseFoodView =
           new BrowseFoodView(viewModel, controller, buildings);
 
-      frame.setContentPane(new MainView(browseFoodView));
+      // Create and connect the notification view.
+      NotificationView notificationView =
+              createNotificationView(buildings);
+
+      frame.setContentPane(new MainView(browseFoodView, notificationView));
       frame.setSize(1000, 650);
       frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
       frame.setLocationRelativeTo(null);
@@ -95,6 +106,40 @@ public final class MainViewPreview {
 
       frame.setVisible(true);
     });
+  }
+
+  /**
+   * Creates the notification view and its required dependencies.
+   * Creates shared in-memory repositories for notification preferences
+   * and notifications, then initializes the corresponding interactors.
+   *
+   * @param buildings the available campus buildings
+   * @return the configured notification view
+   */
+  private static NotificationView createNotificationView(
+          List<Building> buildings) {
+
+    InMemoryNotificationPreferenceRepository preferenceRepository =
+            new InMemoryNotificationPreferenceRepository();
+
+    InMemoryNotificationRepository notificationRepository =
+            new InMemoryNotificationRepository();
+
+    GenerateNotificationInteractor generateNotificationInteractor =
+            new GenerateNotificationInteractor(
+                    preferenceRepository,
+                    notificationRepository);
+
+    ManageNotificationInteractor manageNotificationInteractor =
+            new ManageNotificationInteractor(notificationRepository);
+
+    NotificationPreferenceInteractor preferenceInteractor =
+            new NotificationPreferenceInteractor(preferenceRepository);
+
+    return new NotificationView(
+            manageNotificationInteractor,
+            preferenceInteractor,
+            buildings);
   }
 
   /**
