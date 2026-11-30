@@ -26,6 +26,15 @@ public class MainView extends JPanel {
   private final JPanel contentPanel = new JPanel(cardLayout);
 
   /**
+   * Adds the Create Food Event view to the main application.
+   *
+   * @param createFoodView the view for creating food events
+   */
+  public void setCreateFoodView(JPanel createFoodView) {
+    contentPanel.add(createFoodView, PUBLISH);
+  }
+
+  /**
    * Constructs the main view.
    *
    * @param browseFoodView the browse food page
