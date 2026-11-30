@@ -5,11 +5,11 @@ package use_case.create_food;
  */
 public interface CreateFoodInputBoundary {
 
-    /**
-     * Handles the request to create a new food event.
-     *
-     * @param inputData the information needed to create a food event
-     */
-    void execute(CreateFoodInputData inputData);
+  /**
+   * Handles the request to create a new food event.
+   *
+   * @param inputData the information needed to create a food event
+   */
+  void execute(CreateFoodInputData inputData);
 
 }
