@@ -30,11 +30,11 @@ public class MainView extends JPanel {
    *
    * @param browseFoodView the browse food page
    */
-  public MainView(JPanel browseFoodView) {
+  public MainView(JPanel browseFoodView, JPanel notificationView) {
     setLayout(new BorderLayout());
     contentPanel.add(browseFoodView, DISCOVER);
     contentPanel.add(createPlaceholder("Input Food"), PUBLISH);
-    contentPanel.add(createPlaceholder("Notifications"), NOTIFICATIONS);
+    contentPanel.add(notificationView, NOTIFICATIONS);
     contentPanel.add(createPlaceholder("Reports"), REPORTS);
     add(createSidebar(), BorderLayout.WEST);
     add(contentPanel, BorderLayout.CENTER);
