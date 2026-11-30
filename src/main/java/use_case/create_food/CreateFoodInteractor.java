@@ -1,73 +1,72 @@
 package use_case.create_food;
 
 import entity.FoodEvent;
-import use_case.generate_notification.GenerateNotificationInteractor;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
+import use_case.generate_notification.GenerateNotificationInteractor;
 
 /**
  * Interactor responsible for creating food events.
  */
 public class CreateFoodInteractor implements CreateFoodInputBoundary {
 
-    private final CreateFoodDataAccessInterface dataAccess;
-    private final CreateFoodOutputBoundary presenter;
-    private final GenerateNotificationInteractor notificationInteractor;
+  private final CreateFoodDataAccessInterface dataAccess;
+  private final CreateFoodOutputBoundary presenter;
+  private final GenerateNotificationInteractor notificationInteractor;
 
-    /**
-     * Construct a CreateFoodInteractor object.
-     *
-     * @param dataAccess the interface used to save food events
-     * @param presenter the output boundary for handling success or failure
-     * @param notificationInteractor the interactor used to generate notifications
-     */
-    public CreateFoodInteractor(
+  /**
+   * Construct a CreateFoodInteractor object.
+   *
+   * @param dataAccess the interface used to save food events
+   * @param presenter the output boundary for handling success or failure
+   * @param notificationInteractor the interactor used to generate notifications
+   */
+  public CreateFoodInteractor(
             CreateFoodDataAccessInterface dataAccess,
             CreateFoodOutputBoundary presenter,
             GenerateNotificationInteractor notificationInteractor) {
-        this.dataAccess = dataAccess;
-        this.presenter = presenter;
-        this.notificationInteractor = notificationInteractor;
+    this.dataAccess = dataAccess;
+    this.presenter = presenter;
+    this.notificationInteractor = notificationInteractor;
+  }
+
+  /**
+   * Validates the input information, creates and saves a new food event.
+   *
+   * @param inputData the information needed to create a food event
+   */
+  @Override
+  public void execute(CreateFoodInputData inputData) {
+
+    // Check title
+    if (inputData.getTitle() == null
+                || inputData.getTitle().isBlank()) {
+      presenter.prepareFailView("Title cannot be empty");
+      return;
     }
 
-    /**
-     * Validates the input information, creates and saves a new food event.
-     *
-     * @param inputData the information needed to create a food event
-     */
-    @Override
-    public void execute(CreateFoodInputData inputData) {
-
-        // Check title
-        if (inputData.getTitle() == null
-                || inputData.getTitle().isBlank()) {
-            presenter.prepareFailView("Title cannot be empty");
-            return;
-        }
-
-        // Check location
-        if (inputData.getLocation() == null
+    // Check location
+    if (inputData.getLocation() == null
                 || inputData.getLocation().getBuilding() == null) {
-            presenter.prepareFailView("Location is required");
-            return;
-        }
+      presenter.prepareFailView("Location is required");
+      return;
+    }
 
-        // Check expiration time
-        LocalDateTime createdAt = LocalDateTime.now();
+    // Check expiration time
+    LocalDateTime createdAt = LocalDateTime.now();
 
-        if (inputData.getExpiresAt() == null
+    if (inputData.getExpiresAt() == null
                 || !inputData.getExpiresAt().isAfter(createdAt)) {
-            presenter.prepareFailView(
+      presenter.prepareFailView(
                     "Expiration time must be in the future");
-            return;
-        }
+      return;
+    }
 
-        // Generate an ID
-        String eventId = UUID.randomUUID().toString();
+    // Generate an ID
+    String eventId = UUID.randomUUID().toString();
 
-        // Create FoodEvent
-        FoodEvent event = new FoodEvent(
+    // Create FoodEvent
+    FoodEvent event = new FoodEvent(
                 eventId,
                 inputData.getTitle(),
                 inputData.getDescription(),
@@ -77,22 +76,22 @@ public class CreateFoodInteractor implements CreateFoodInputBoundary {
                 inputData.isRegistrationRequired(),
                 createdAt,
                 inputData.getExpiresAt()
-        );
+    );
 
-        // Save the event
-        dataAccess.save(event);
+    // Save the event
+    dataAccess.save(event);
 
-        // Generate notification
-        notificationInteractor.generateNotification(event);
+    // Generate notification
+    notificationInteractor.generateNotification(event);
 
-        // Return success result
-        CreateFoodOutputData outputData =
+    // Return success result
+    CreateFoodOutputData outputData =
                 new CreateFoodOutputData(
                         eventId,
                         inputData.getTitle()
-                );
+    );
 
-        presenter.prepareSuccessView(outputData);
-    }
+    presenter.prepareSuccessView(outputData);
+  }
 }
 
