@@ -1,6 +1,7 @@
 
 package view.notification;
 
+import entity.Building;
 import entity.FoodEvent;
 import entity.Location;
 import entity.Notification;
@@ -24,11 +25,9 @@ import javax.swing.JTabbedPane;
 import javax.swing.ListSelectionModel;
 import use_case.manage_notification.ManageNotificationInteractor;
 import use_case.notification_preferences.NotificationPreferenceInteractor;
-import entity.Building;
 
 /**
  * Main view for managing notifications and notification preferences.
- *
  * The view contains two tabs: My Notifications and Preferences.
  * The notifications tab displays a list of notifications and the
  * details of the selected food event. Users can mark notifications
@@ -307,7 +306,6 @@ public class NotificationView extends JPanel {
 
   /**
    * Marks the currently selected notification as read.
-   *
    * Updates the repository through the manage notification interactor
    * and refreshes the notification list.
    */
@@ -327,7 +325,6 @@ public class NotificationView extends JPanel {
 
   /**
    * Deletes the currently selected notification.
-   *
    * Updates the repository through the manage notification interactor
    * and refreshes the notification list.
    */
@@ -357,7 +354,6 @@ public class NotificationView extends JPanel {
 
   /**
    * Reloads notifications from the repository.
-   *
    * The first notification is selected automatically when the list
    * is not empty. If no notifications exist, the details panel
    * displays its empty selection state.
