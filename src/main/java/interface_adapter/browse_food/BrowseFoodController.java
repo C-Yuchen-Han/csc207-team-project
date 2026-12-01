@@ -6,6 +6,8 @@ import entity.Subject;
 import java.util.Set;
 import use_case.browse_food.BrowseFoodInputBoundary;
 import use_case.browse_food.BrowseFoodInputData;
+import use_case.expire_food_event.ExpireFoodEventInputBoundary;
+import use_case.expire_food_event.ExpireFoodEventInputData;
 
 /**
  * Controller for browsing and filtering food events.
@@ -13,14 +15,17 @@ import use_case.browse_food.BrowseFoodInputData;
 public class BrowseFoodController {
 
   private final BrowseFoodInputBoundary interactor;
+  private final ExpireFoodEventInputBoundary expireInteractor;
 
   /**
    * Constructs a BrowseFoodController.
    *
    * @param interactor the input boundary for browsing food events
+   * @param expireInteractor the input boundary for expiring food events
    */
-  public BrowseFoodController(BrowseFoodInputBoundary interactor) {
+  public BrowseFoodController(BrowseFoodInputBoundary interactor, ExpireFoodEventInputBoundary expireInteractor) {
     this.interactor = interactor;
+      this.expireInteractor = expireInteractor;
   }
 
   /**
@@ -48,6 +53,7 @@ public class BrowseFoodController {
         registrationRequired, distanceWithin, userLatitude, userLongitude
     );
 
+    expireInteractor.execute(new ExpireFoodEventInputData());
     interactor.execute(inputData);
   }
 }

@@ -5,5 +5,5 @@ package use_case.report_food_event;
  */
 public interface ReportFoodEventInputBoundary {
 
-    void execute(ReportFoodEventInputData inputData);
+  void execute(ReportFoodEventInputData inputData);
 }

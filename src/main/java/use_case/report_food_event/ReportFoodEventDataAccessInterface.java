@@ -8,7 +8,7 @@ import entity.Report;
  */
 public interface ReportFoodEventDataAccessInterface {
 
-    FoodEvent getFoodEventById(String eventId);
+  FoodEvent getFoodEventById(String eventId);
 
-    void saveReport(Report report);
+  void saveReport(Report report);
 }

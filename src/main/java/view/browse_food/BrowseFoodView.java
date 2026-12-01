@@ -6,35 +6,22 @@ import entity.Subject;
 import interface_adapter.browse_food.BrowseFoodController;
 import interface_adapter.browse_food.BrowseFoodViewModel;
 import interface_adapter.browse_food.FoodEventDisplayData;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
+import interface_adapter.view_reports.ViewReportsController;
+import interface_adapter.view_reports.ViewReportsViewModel;
+import view.report_food.ReportFoodEventView;
+
+import javax.swing.*;
+import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
-import javax.swing.SwingUtilities;
-import javax.swing.SwingWorker;
 
-/** View for discovering free food events. */
+
+/**
+ * View for discovering free food events.
+ */
 public class BrowseFoodView extends JPanel
     implements PropertyChangeListener {
 
@@ -46,6 +33,10 @@ public class BrowseFoodView extends JPanel
   private final BrowseFoodViewModel viewModel;
   private final BrowseFoodController controller;
   private final List<Building> buildings;
+
+  private final ReportFoodEventView reportView;
+  private final ViewReportsController viewReportsController;
+  private final ViewReportsViewModel viewReportsViewModel;
 
   private final DefaultListModel<FoodEventDisplayData> eventListModel =
       new DefaultListModel<>();
@@ -62,7 +53,7 @@ public class BrowseFoodView extends JPanel
   private final JComboBox<String> subjectBox = new JComboBox<>();
 
   private final JComboBox<String> distanceBox = new JComboBox<>(
-      new String[] {
+      new String[]{
           "Any Distance",
           "Within 250 m",
           "Within 500 m",
@@ -80,18 +71,25 @@ public class BrowseFoodView extends JPanel
   /**
    * Constructs the browse food view.
    *
-   * @param viewModel the view model containing search results
+   * @param viewModel  the view model containing search results
    * @param controller the controller for executing searches
-   * @param buildings the available campus buildings
+   * @param buildings  the available campus buildings
    */
   public BrowseFoodView(
       BrowseFoodViewModel viewModel,
       BrowseFoodController controller,
-      List<Building> buildings) {
+      List<Building> buildings,
+      ReportFoodEventView reportView,
+      ViewReportsController viewReportsController,
+      ViewReportsViewModel viewReportsViewModel) {
 
     this.viewModel = viewModel;
     this.controller = controller;
     this.buildings = List.copyOf(buildings);
+    this.reportView = reportView;
+
+    this.viewReportsController = viewReportsController;
+    this.viewReportsViewModel = viewReportsViewModel;
 
     setLayout(new BorderLayout(0, 20));
     setBackground(BACKGROUND);
@@ -112,7 +110,9 @@ public class BrowseFoodView extends JPanel
     refreshEvents();
   }
 
-  /** Initializes filter options using the available domain data. */
+  /**
+   * Initializes filter options using the available domain data.
+   */
   private void initializeFilterOptions() {
     foodTypeBox.addItem("All Food Types");
 
@@ -278,7 +278,9 @@ public class BrowseFoodView extends JPanel
     return label;
   }
 
-  /** Collects the selected filters and executes the browse use case. */
+  /**
+   * Collects the selected filters and executes the browse use case.
+   */
   private void executeSearch() {
     if (!searchButton.isEnabled()) {
       return;
@@ -352,7 +354,9 @@ public class BrowseFoodView extends JPanel
     worker.execute();
   }
 
-  /** Returns the selected maximum walking distance in meters. */
+  /**
+   * Returns the selected maximum walking distance in meters.
+   */
   private Double getSelectedDistance() {
     switch (distanceBox.getSelectedIndex()) {
       case 1:
@@ -368,7 +372,9 @@ public class BrowseFoodView extends JPanel
     }
   }
 
-  /** Prompts the user to select a starting building. */
+  /**
+   * Prompts the user to select a starting building.
+   */
   private boolean chooseStartingBuilding() {
     String[] names = buildings.stream()
         .map(Building::getBuildingName)
@@ -407,7 +413,9 @@ public class BrowseFoodView extends JPanel
     return false;
   }
 
-  /** Responds to changes in the browse food view model. */
+  /**
+   * Responds to changes in the browse food view model.
+   */
   @Override
   public void propertyChange(PropertyChangeEvent event) {
     if ("events".equals(event.getPropertyName())) {
@@ -419,7 +427,9 @@ public class BrowseFoodView extends JPanel
     }
   }
 
-  /** Refreshes the event list using the current view model data. */
+  /**
+   * Refreshes the event list using the current view model data.
+   */
   private void refreshEvents() {
     eventListModel.clear();
 
@@ -434,7 +444,9 @@ public class BrowseFoodView extends JPanel
     }
   }
 
-  /** Displays the details of the selected food event. */
+  /**
+   * Displays the details of the selected food event.
+   */
   private void showEventDetails(FoodEventDisplayData selectedEvent) {
     detailsContent.removeAll();
 
@@ -470,6 +482,42 @@ public class BrowseFoodView extends JPanel
       addDetailSection("Registration", selectedEvent.getRegistrationText());
       addDetailSection("Posted At", selectedEvent.getCreatedAt());
       addDetailSection("Expires At", selectedEvent.getExpiresAt());
+
+      // Retrieve reports for the selected food event.
+      viewReportsController.execute(selectedEvent.getEventId());
+
+      if (viewReportsViewModel.isReported()) {
+
+        addDetailSection("Status", "Reported");
+
+        addDetailSection(
+            "Reports",
+            String.join(
+                "\n\n",
+                viewReportsViewModel.getReports()
+            )
+        );
+
+      } else {
+
+        addDetailSection("Reports", "No reports yet.");
+      }
+
+      JButton reportButton = new JButton("Report Food Alert");
+
+      reportButton.setAlignmentX(LEFT_ALIGNMENT);
+
+      reportButton.addActionListener(event -> {
+
+        reportView.showReportDialog(
+            this,
+            selectedEvent.getEventId()
+        );
+
+        showEventDetails(eventList.getSelectedValue());
+      });
+
+      detailsContent.add(reportButton);
     }
 
     detailsContent.revalidate();

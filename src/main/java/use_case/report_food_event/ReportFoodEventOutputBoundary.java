@@ -5,8 +5,8 @@ package use_case.report_food_event;
  */
 public interface ReportFoodEventOutputBoundary {
 
-    void prepareSuccessView(ReportFoodEventOutputData outputData);
+  void prepareSuccessView(ReportFoodEventOutputData outputData);
 
-    void prepareFailView(String errorMessage);
+  void prepareFailView(String errorMessage);
 }
 
