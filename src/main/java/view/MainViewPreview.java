@@ -34,6 +34,11 @@ import interface_adapter.report_food.ReportFoodEventPresenter;
 import interface_adapter.report_food.ReportFoodEventViewModel;
 import use_case.report_food_event.ReportFoodEventInteractor;
 import view.report_food.ReportFoodEventView;
+import interface_adapter.view_reports.ViewReportsController;
+import interface_adapter.view_reports.ViewReportsPresenter;
+import interface_adapter.view_reports.ViewReportsViewModel;
+import use_case.view_reports.ViewReportsInteractor;
+
 
 
 /** Runs the browse food and notification use cases independently of unfinished features. */
@@ -132,13 +137,31 @@ public final class MainViewPreview {
                       reportViewModel
               );
 
+      // Create and connect the view reports use case.
+      ViewReportsViewModel viewReportsViewModel =
+              new ViewReportsViewModel();
+
+      ViewReportsPresenter viewReportsPresenter =
+              new ViewReportsPresenter(viewReportsViewModel);
+
+      ViewReportsInteractor viewReportsInteractor =
+              new ViewReportsInteractor(
+                      repository,
+                      viewReportsPresenter
+              );
+
+      ViewReportsController viewReportsController =
+              new ViewReportsController(viewReportsInteractor);
+
       // Create and connect the Swing view.
       BrowseFoodView browseFoodView =
               new BrowseFoodView(
                       viewModel,
                       controller,
                       buildings,
-                      reportView
+                      reportView,
+                      viewReportsController,
+                      viewReportsViewModel
               );
 
       // Create and connect the notification view.

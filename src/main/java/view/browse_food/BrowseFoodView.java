@@ -34,6 +34,8 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import view.report_food.ReportFoodEventView;
+import interface_adapter.view_reports.ViewReportsController;
+import interface_adapter.view_reports.ViewReportsViewModel;
 
 
 /** View for discovering free food events. */
@@ -50,6 +52,8 @@ public class BrowseFoodView extends JPanel
   private final List<Building> buildings;
 
   private final ReportFoodEventView reportView;
+  private final ViewReportsController viewReportsController;
+  private final ViewReportsViewModel viewReportsViewModel;
 
   private final DefaultListModel<FoodEventDisplayData> eventListModel =
       new DefaultListModel<>();
@@ -89,15 +93,20 @@ public class BrowseFoodView extends JPanel
    * @param buildings the available campus buildings
    */
   public BrowseFoodView(
-      BrowseFoodViewModel viewModel,
-      BrowseFoodController controller,
-      List<Building> buildings,
-      ReportFoodEventView reportView) {
+          BrowseFoodViewModel viewModel,
+          BrowseFoodController controller,
+          List<Building> buildings,
+          ReportFoodEventView reportView,
+          ViewReportsController viewReportsController,
+          ViewReportsViewModel viewReportsViewModel) {
 
     this.viewModel = viewModel;
     this.controller = controller;
     this.buildings = List.copyOf(buildings);
     this.reportView = reportView;
+
+    this.viewReportsController = viewReportsController;
+    this.viewReportsViewModel = viewReportsViewModel;
 
     setLayout(new BorderLayout(0, 20));
     setBackground(BACKGROUND);
@@ -477,16 +486,39 @@ public class BrowseFoodView extends JPanel
       addDetailSection("Posted At", selectedEvent.getCreatedAt());
       addDetailSection("Expires At", selectedEvent.getExpiresAt());
 
+      // Retrieve reports for the selected food event.
+      viewReportsController.execute(selectedEvent.getEventId());
+
+      if (viewReportsViewModel.isReported()) {
+
+        addDetailSection("Status", "Reported");
+
+        addDetailSection(
+                "Reports",
+                String.join(
+                        "\n\n",
+                        viewReportsViewModel.getReports()
+                )
+        );
+
+      } else {
+
+        addDetailSection("Reports", "No reports yet.");
+      }
+
       JButton reportButton = new JButton("Report Food Alert");
 
       reportButton.setAlignmentX(LEFT_ALIGNMENT);
 
-      reportButton.addActionListener(event ->
-              reportView.showReportDialog(
-                      this,
-                      selectedEvent.getEventId()
-              )
-      );
+      reportButton.addActionListener(event -> {
+
+        reportView.showReportDialog(
+                this,
+                selectedEvent.getEventId()
+        );
+
+        showEventDetails(eventList.getSelectedValue());
+      });
 
       detailsContent.add(reportButton);
     }
