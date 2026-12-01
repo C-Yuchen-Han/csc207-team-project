@@ -33,6 +33,8 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
+import view.report_food.ReportFoodEventView;
+
 
 /** View for discovering free food events. */
 public class BrowseFoodView extends JPanel
@@ -46,6 +48,8 @@ public class BrowseFoodView extends JPanel
   private final BrowseFoodViewModel viewModel;
   private final BrowseFoodController controller;
   private final List<Building> buildings;
+
+  private final ReportFoodEventView reportView;
 
   private final DefaultListModel<FoodEventDisplayData> eventListModel =
       new DefaultListModel<>();
@@ -87,11 +91,13 @@ public class BrowseFoodView extends JPanel
   public BrowseFoodView(
       BrowseFoodViewModel viewModel,
       BrowseFoodController controller,
-      List<Building> buildings) {
+      List<Building> buildings,
+      ReportFoodEventView reportView) {
 
     this.viewModel = viewModel;
     this.controller = controller;
     this.buildings = List.copyOf(buildings);
+    this.reportView = reportView;
 
     setLayout(new BorderLayout(0, 20));
     setBackground(BACKGROUND);
@@ -470,6 +476,19 @@ public class BrowseFoodView extends JPanel
       addDetailSection("Registration", selectedEvent.getRegistrationText());
       addDetailSection("Posted At", selectedEvent.getCreatedAt());
       addDetailSection("Expires At", selectedEvent.getExpiresAt());
+
+      JButton reportButton = new JButton("Report Food Alert");
+
+      reportButton.setAlignmentX(LEFT_ALIGNMENT);
+
+      reportButton.addActionListener(event ->
+              reportView.showReportDialog(
+                      this,
+                      selectedEvent.getEventId()
+              )
+      );
+
+      detailsContent.add(reportButton);
     }
 
     detailsContent.revalidate();

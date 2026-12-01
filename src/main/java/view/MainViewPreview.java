@@ -134,7 +134,12 @@ public final class MainViewPreview {
 
       // Create and connect the Swing view.
       BrowseFoodView browseFoodView =
-          new BrowseFoodView(viewModel, controller, buildings);
+              new BrowseFoodView(
+                      viewModel,
+                      controller,
+                      buildings,
+                      reportView
+              );
 
       // Create and connect the notification view.
       NotificationView notificationView =
