@@ -17,5 +17,6 @@ public class ViewReportsOutputData {
 
   public List<Report> getReports() {
     return reports;
+
   }
 }
