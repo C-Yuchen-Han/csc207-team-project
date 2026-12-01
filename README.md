@@ -238,6 +238,14 @@ the latitude and longitude coordinates.
 The entity includes information about a report submitted by a user, including the 
 report reason, an optional custom description, and the time the report is submitted.
 
+### Entity 4:Notification
+The entity includes information about notification, including notification's id, the food event,
+the time that food event is created, and whether the food event is read. 
+
+### Entity 5:Notification Preference
+The entity includes information about the user's notification preference, including food type,
+related subject, building name and whether the registration is required. 
+
 ---
 
 ## API Usage
