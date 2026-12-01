@@ -43,6 +43,12 @@ public class JsonFoodEventRepository implements
 
   private final Path filePath;
 
+  /**
+   * Constructs a repository and loads existing data from the JSON file.
+   *
+   * @param filePath the path to the JSON storage file
+   */
+
   public JsonFoodEventRepository(Path filePath) {
     this.filePath = filePath;
     loadFromFile();
