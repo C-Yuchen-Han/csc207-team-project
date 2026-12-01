@@ -39,39 +39,34 @@ class ViewReportsInteractorTest {
         LocalDateTime.now()
     );
 
-      ViewReportsInteractor interactor = getInteractor(report1, report2, report3);
+    List<Report> storedReports =
+        List.of(report1, report2, report3);
 
-      interactor.execute(
+    ViewReportsDataAccessInterface dataAccess =
+        eventId -> storedReports.stream()
+            .filter(report ->
+                report.getEventId().equals(eventId))
+            .collect(Collectors.toList());
+
+    ViewReportsOutputBoundary presenter = outputData -> {
+
+      assertEquals(2, outputData.getReports().size());
+
+      assertTrue(outputData.getReports().contains(report1));
+      assertTrue(outputData.getReports().contains(report3));
+
+      assertFalse(outputData.getReports().contains(report2));
+    };
+
+    ViewReportsInteractor interactor =
+        new ViewReportsInteractor(dataAccess, presenter);
+
+    interactor.execute(
         new ViewReportsInputData("event-001")
     );
   }
 
-    private static ViewReportsInteractor getInteractor(Report report1, Report report2, Report report3) {
-        List<Report> storedReports =
-            List.of(report1, report2, report3);
-
-        ViewReportsDataAccessInterface dataAccess =
-            eventId -> storedReports.stream()
-                .filter(report ->
-                    report.getEventId().equals(eventId))
-                .collect(Collectors.toList());
-
-        ViewReportsOutputBoundary presenter = outputData -> {
-    
-          assertEquals(2, outputData.getReports().size());
-    
-          assertTrue(outputData.getReports().contains(report1));
-          assertTrue(outputData.getReports().contains(report3));
-    
-          assertFalse(outputData.getReports().contains(report2));
-        };
-
-        ViewReportsInteractor interactor =
-            new ViewReportsInteractor(dataAccess, presenter);
-        return interactor;
-    }
-
-    @Test
+  @Test
   void testNoReportsForSelectedEvent() {
 
     ViewReportsDataAccessInterface dataAccess =
