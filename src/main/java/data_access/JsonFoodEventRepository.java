@@ -21,6 +21,8 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import use_case.view_reports.ViewReportsDataAccessInterface;
+
 /**
  * Repository for storing food events and reports
  * with JSON file persistence.
@@ -29,7 +31,8 @@ public class JsonFoodEventRepository implements
         CreateFoodDataAccessInterface,
         FoodEventRepository,
         ReportFoodEventDataAccessInterface,
-        ExpireFoodEventDataAccessInterface {
+        ExpireFoodEventDataAccessInterface,
+        ViewReportsDataAccessInterface {
 
     private final List<FoodEvent> foodEvents = new ArrayList<>();
     private final List<Report> reports = new ArrayList<>();
@@ -76,6 +79,7 @@ public class JsonFoodEventRepository implements
         saveToFile();
     }
 
+    @Override
     public List<Report> getReportsForEvent(String eventId) {
         List<Report> result = new ArrayList<>();
 
