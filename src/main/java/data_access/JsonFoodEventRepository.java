@@ -76,6 +76,18 @@ public class JsonFoodEventRepository implements
         saveToFile();
     }
 
+    public List<Report> getReportsForEvent(String eventId) {
+        List<Report> result = new ArrayList<>();
+
+        for (Report report : reports) {
+            if (report.getEventId().equals(eventId)) {
+                result.add(report);
+            }
+        }
+
+        return result;
+    }
+
     @Override
     public List<FoodEvent> getAllActiveEvents() {
         return new ArrayList<>(foodEvents);
