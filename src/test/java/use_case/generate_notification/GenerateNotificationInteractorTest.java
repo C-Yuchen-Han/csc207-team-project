@@ -22,7 +22,7 @@ class GenerateNotificationInteractorTest {
 
   private InMemoryNotificationPreferenceRepository preferenceRepository;
   private InMemoryNotificationRepository notificationRepository;
-  private GenerateNotificationInteractor interactor;
+  private GenerateNotificationInputBoundary interactor;
 
   private FoodEvent matchingEvent;
 
@@ -51,6 +51,14 @@ class GenerateNotificationInteractorTest {
 
   /**
    * Creates a sample FoodEvent for testing.
+   *
+   * @param eventId the event ID
+   * @param title the event title
+   * @param foodTypes the food types associated with the event
+   * @param subjects the related subjects
+   * @param buildingName the building where the event takes place
+   * @param registrationRequired whether registration is required
+   * @return the created FoodEvent
    */
   private FoodEvent createEvent(
           String eventId,
@@ -85,7 +93,7 @@ class GenerateNotificationInteractorTest {
   @Test
   void testNoPreferenceSaved() {
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     assertTrue(notificationRepository.findAll().isEmpty());
@@ -105,7 +113,7 @@ class GenerateNotificationInteractorTest {
     preferenceRepository.save(preference);
 
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     assertTrue(notificationRepository.findAll().isEmpty());
@@ -125,7 +133,7 @@ class GenerateNotificationInteractorTest {
     preferenceRepository.save(preference);
 
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     List<Notification> notifications =
@@ -150,7 +158,7 @@ class GenerateNotificationInteractorTest {
     preferenceRepository.save(preference);
 
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     assertTrue(notificationRepository.findAll().isEmpty());
@@ -170,7 +178,7 @@ class GenerateNotificationInteractorTest {
     preferenceRepository.save(preference);
 
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     assertTrue(notificationRepository.findAll().isEmpty());
@@ -190,7 +198,7 @@ class GenerateNotificationInteractorTest {
     preferenceRepository.save(preference);
 
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     assertTrue(notificationRepository.findAll().isEmpty());
@@ -210,7 +218,7 @@ class GenerateNotificationInteractorTest {
     preferenceRepository.save(preference);
 
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     assertEquals(1, notificationRepository.findAll().size());
@@ -230,7 +238,7 @@ class GenerateNotificationInteractorTest {
     preferenceRepository.save(preference);
 
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     assertEquals(1, notificationRepository.findAll().size());
@@ -250,7 +258,7 @@ class GenerateNotificationInteractorTest {
     preferenceRepository.save(preference);
 
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     assertEquals(1, notificationRepository.findAll().size());
@@ -279,7 +287,7 @@ class GenerateNotificationInteractorTest {
     );
 
     // Act
-    interactor.generateNotification(registeredEvent);
+    interactor.execute(new GenerateNotificationInputData(registeredEvent));
 
     // Assert
     assertTrue(notificationRepository.findAll().isEmpty());
@@ -301,7 +309,7 @@ class GenerateNotificationInteractorTest {
     // Food type and building match, but subject does not.
 
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     assertTrue(notificationRepository.findAll().isEmpty());
@@ -320,7 +328,7 @@ class GenerateNotificationInteractorTest {
     );
 
     // Act
-    interactor.generateNotification(matchingEvent);
+    interactor.execute(new GenerateNotificationInputData(matchingEvent));
 
     // Assert
     Notification notification =
