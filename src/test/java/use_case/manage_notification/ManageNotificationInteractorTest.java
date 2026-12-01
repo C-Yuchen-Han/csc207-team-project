@@ -21,13 +21,18 @@ class ManageNotificationInteractorTest {
   private InMemoryNotificationRepository repository;
   private ManageNotificationInteractor interactor;
 
+  private ManageNotificationOutputData outputData;
+
   private Notification notification1;
   private Notification notification2;
 
+  /**
+   * Initializes the repository, presenter, and interactor before each test.
+   */
   @BeforeEach
   void setUp() {
     repository = new InMemoryNotificationRepository();
-    interactor = new ManageNotificationInteractor(repository);
+    initializeInteractor();
 
     FoodEvent event1 = createEvent("001", "Free Pizza at Bahen");
     FoodEvent event2 = createEvent("002", "Free Sandwich at Myhal");
@@ -49,7 +54,27 @@ class ManageNotificationInteractorTest {
   }
 
   /**
+   * Initializes the interactor with a simple output boundary
+   * that captures the output data for testing.
+   */
+  private void initializeInteractor() {
+    outputData = null;
+
+    ManageNotificationOutputBoundary presenter =
+            data -> outputData = data;
+
+    interactor = new ManageNotificationInteractor(
+            repository,
+            presenter
+    );
+  }
+
+  /**
    * Creates a sample FoodEvent for testing.
+   *
+   * @param eventId the event identifier
+   * @param title the event title
+   * @return the sample food event
    */
   private FoodEvent createEvent(String eventId, String title) {
     Building building = new Building(
@@ -74,11 +99,26 @@ class ManageNotificationInteractorTest {
     );
   }
 
+  /**
+   * Requests all notifications from the interactor.
+   *
+   * @return the notifications returned through the output boundary
+   */
+  private List<Notification> getNotifications() {
+    interactor.execute(
+            new ManageNotificationInputData(
+                    ManageNotificationInputData.Action.GET_NOTIFICATIONS,
+                    null
+            )
+    );
+
+    return outputData.getNotifications();
+  }
+
   @Test
   void testGetAllNotifications() {
     // Act
-    List<Notification> notifications =
-            interactor.getNotifications();
+    List<Notification> notifications = getNotifications();
 
     // Assert
     assertEquals(2, notifications.size());
@@ -96,11 +136,10 @@ class ManageNotificationInteractorTest {
   void testGetNotificationsWhenEmpty() {
     // Arrange
     repository = new InMemoryNotificationRepository();
-    interactor = new ManageNotificationInteractor(repository);
+    initializeInteractor();
 
     // Act
-    List<Notification> notifications =
-            interactor.getNotifications();
+    List<Notification> notifications = getNotifications();
 
     // Assert
     assertTrue(notifications.isEmpty());
@@ -109,7 +148,12 @@ class ManageNotificationInteractorTest {
   @Test
   void testMarkNotificationAsRead() {
     // Act
-    interactor.markAsRead("notification001");
+    interactor.execute(
+            new ManageNotificationInputData(
+                    ManageNotificationInputData.Action.MARK_AS_READ,
+                    "notification001"
+            )
+    );
 
     // Assert
     assertTrue(notification1.isRead());
@@ -118,7 +162,12 @@ class ManageNotificationInteractorTest {
   @Test
   void testMarkAsReadDoesNotChangeOtherNotifications() {
     // Act
-    interactor.markAsRead("notification001");
+    interactor.execute(
+            new ManageNotificationInputData(
+                    ManageNotificationInputData.Action.MARK_AS_READ,
+                    "notification001"
+            )
+    );
 
     // Assert
     assertTrue(notification1.isRead());
@@ -128,8 +177,13 @@ class ManageNotificationInteractorTest {
   @Test
   void testMarkNonExistingNotificationAsRead() {
     // Act
-    assertDoesNotThrow(
-            () -> interactor.markAsRead("unknown")
+    assertDoesNotThrow(() ->
+            interactor.execute(
+                    new ManageNotificationInputData(
+                            ManageNotificationInputData.Action.MARK_AS_READ,
+                            "unknown"
+                    )
+            )
     );
 
     // Assert
@@ -140,11 +194,16 @@ class ManageNotificationInteractorTest {
   @Test
   void testDeleteNotification() {
     // Act
-    interactor.deleteNotification("notification001");
+    interactor.execute(
+            new ManageNotificationInputData(
+                    ManageNotificationInputData.Action.DELETE_NOTIFICATION,
+                    "notification001"
+            )
+    );
 
     // Assert
     List<Notification> notifications =
-            interactor.getNotifications();
+            outputData.getNotifications();
 
     assertEquals(1, notifications.size());
     assertEquals(
@@ -156,11 +215,16 @@ class ManageNotificationInteractorTest {
   @Test
   void testDeleteNonExistingNotification() {
     // Act
-    assertDoesNotThrow(
-            () -> interactor.deleteNotification("unknown")
+    assertDoesNotThrow(() ->
+            interactor.execute(
+                    new ManageNotificationInputData(
+                            ManageNotificationInputData.Action.DELETE_NOTIFICATION,
+                            "unknown"
+                    )
+            )
     );
 
     // Assert
-    assertEquals(2, interactor.getNotifications().size());
+    assertEquals(2, outputData.getNotifications().size());
   }
 }

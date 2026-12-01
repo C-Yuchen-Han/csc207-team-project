@@ -11,7 +11,6 @@ import java.util.UUID;
 import use_case.manage_notification.NotificationRepository;
 import use_case.notification_preferences.NotificationPreferenceRepository;
 
-
 /**
  * Generates notifications when newly published food events match
  * the user's saved notification preferences.
@@ -20,7 +19,8 @@ import use_case.notification_preferences.NotificationPreferenceRepository;
  * food event satisfies all selected preference categories.
  */
 
-public class GenerateNotificationInteractor {
+public class GenerateNotificationInteractor
+        implements GenerateNotificationInputBoundary{
 
   private final NotificationPreferenceRepository preferenceRepository;
   private final NotificationRepository notificationRepository;
@@ -41,15 +41,20 @@ public class GenerateNotificationInteractor {
   }
 
   /**
-   * Generates and saves a notification if the given food event
-   * matches the user's saved notification preferences.
-   * No notification is generated if no preferences have been saved,
-   * if all preference options are empty, or if the event does not match.
+   * Executes the notification generation use case.
    *
-   * @param event the newly published food event to check against the saved preferences
+   * <p>Generates and saves a notification if the given food event
+   * matches the user's saved notification preferences.</p>
+   *
+   * <p>No notification is generated if no preferences have been saved,
+   * if all preference options are empty, or if the event does not match.</p>
+   *
+   * @param inputData the input data containing the newly published food event
    */
+  @Override
+  public void execute(GenerateNotificationInputData inputData) {
 
-  public void generateNotification(FoodEvent event) {
+    FoodEvent event = inputData.getFoodEvent();
 
     // Check whether any preference has been saved.
     Optional<NotificationPreference> optionalPreference =
@@ -80,6 +85,7 @@ public class GenerateNotificationInteractor {
 
     notificationRepository.save(notification);
   }
+
 
   /**
    * Checks whether at least one notification preference has been selected.
