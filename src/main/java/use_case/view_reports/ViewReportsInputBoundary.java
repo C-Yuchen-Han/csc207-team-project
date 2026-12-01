@@ -5,5 +5,5 @@ package use_case.view_reports;
  */
 public interface ViewReportsInputBoundary {
 
-    void execute(ViewReportsInputData inputData);
+  void execute(ViewReportsInputData inputData);
 }

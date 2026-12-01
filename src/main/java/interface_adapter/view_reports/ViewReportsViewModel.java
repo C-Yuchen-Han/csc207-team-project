@@ -7,17 +7,17 @@ import java.util.List;
  */
 public class ViewReportsViewModel {
 
-    private List<String> reports = List.of();
+  private List<String> reports = List.of();
 
-    public List<String> getReports() {
-        return reports;
-    }
+  public List<String> getReports() {
+    return reports;
+  }
 
-    public void setReports(List<String> reports) {
-        this.reports = List.copyOf(reports);
-    }
+  public void setReports(List<String> reports) {
+    this.reports = List.copyOf(reports);
+  }
 
-    public boolean isReported() {
-        return !reports.isEmpty();
-    }
+  public boolean isReported() {
+    return !reports.isEmpty();
+  }
 }

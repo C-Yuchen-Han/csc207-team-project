@@ -1,6 +1,7 @@
 package use_case.view_reports;
 
 import entity.Report;
+
 import java.util.List;
 
 /**
@@ -8,5 +9,5 @@ import java.util.List;
  */
 public interface ViewReportsDataAccessInterface {
 
-    List<Report> getReportsForEvent(String eventId);
+  List<Report> getReportsForEvent(String eventId);
 }

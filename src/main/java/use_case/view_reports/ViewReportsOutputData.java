@@ -1,6 +1,7 @@
 package use_case.view_reports;
 
 import entity.Report;
+
 import java.util.List;
 
 /**
@@ -8,13 +9,13 @@ import java.util.List;
  */
 public class ViewReportsOutputData {
 
-    private final List<Report> reports;
+  private final List<Report> reports;
 
-    public ViewReportsOutputData(List<Report> reports) {
-        this.reports = List.copyOf(reports);
-    }
+  public ViewReportsOutputData(List<Report> reports) {
+    this.reports = List.copyOf(reports);
+  }
 
-    public List<Report> getReports() {
-        return reports;
-    }
+  public List<Report> getReports() {
+    return reports;
+  }
 }

@@ -1,44 +1,34 @@
 package view;
 
-import data_access.InMemoryNotificationPreferenceRepository;
-import data_access.InMemoryNotificationRepository;
-import data_access.JsonBuildingRepository;
-import data_access.OpenRouteServiceDistanceCalculator;
-import entity.Building;
-import entity.FoodEvent;
-import entity.FoodType;
-import entity.Location;
-import entity.Subject;
+import data_access.*;
+import entity.*;
 import interface_adapter.browse_food.BrowseFoodController;
 import interface_adapter.browse_food.BrowseFoodPresenter;
 import interface_adapter.browse_food.BrowseFoodViewModel;
 import interface_adapter.expire_food.ExpireFoodEventPresenter;
-import use_case.expire_food_event.ExpireFoodEventInteractor;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Set;
-import javax.swing.JFrame;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import use_case.browse_food.BrowseFoodInteractor;
-import use_case.generate_notification.GenerateNotificationInteractor;
-import use_case.manage_notification.ManageNotificationInteractor;
-import use_case.notification_preferences.NotificationPreferenceInteractor;
-import view.browse_food.BrowseFoodView;
-import view.notification.NotificationView;
-import data_access.JsonFoodEventRepository;
-import java.nio.file.Path;
-import java.nio.file.Files;
 import interface_adapter.report_food.ReportFoodEventController;
 import interface_adapter.report_food.ReportFoodEventPresenter;
 import interface_adapter.report_food.ReportFoodEventViewModel;
-import use_case.report_food_event.ReportFoodEventInteractor;
-import view.report_food.ReportFoodEventView;
 import interface_adapter.view_reports.ViewReportsController;
 import interface_adapter.view_reports.ViewReportsPresenter;
 import interface_adapter.view_reports.ViewReportsViewModel;
+import use_case.browse_food.BrowseFoodInteractor;
+import use_case.expire_food_event.ExpireFoodEventInteractor;
+import use_case.generate_notification.GenerateNotificationInteractor;
+import use_case.manage_notification.ManageNotificationInteractor;
+import use_case.notification_preferences.NotificationPreferenceInteractor;
+import use_case.report_food_event.ReportFoodEventInteractor;
 import use_case.view_reports.ViewReportsInteractor;
+import view.browse_food.BrowseFoodView;
+import view.notification.NotificationView;
+import view.report_food.ReportFoodEventView;
 
+import javax.swing.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
 
 
 /** Runs the browse food and notification use cases independently of unfinished features. */

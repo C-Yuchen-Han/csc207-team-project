@@ -8,25 +8,25 @@ import use_case.report_food_event.ReportFoodEventOutputData;
  */
 public class ReportFoodEventPresenter implements ReportFoodEventOutputBoundary {
 
-    private final ReportFoodEventViewModel viewModel;
+  private final ReportFoodEventViewModel viewModel;
 
-    public ReportFoodEventPresenter(ReportFoodEventViewModel viewModel) {
-        this.viewModel = viewModel;
-    }
+  public ReportFoodEventPresenter(ReportFoodEventViewModel viewModel) {
+    this.viewModel = viewModel;
+  }
 
-    @Override
-    public void prepareSuccessView(ReportFoodEventOutputData outputData) {
-        viewModel.setReportId(outputData.getReportId());
-        viewModel.setEventId(outputData.getEventId());
-        viewModel.setMessage("Food alert reported successfully.");
-        viewModel.setSuccess(true);
-    }
+  @Override
+  public void prepareSuccessView(ReportFoodEventOutputData outputData) {
+    viewModel.setReportId(outputData.getReportId());
+    viewModel.setEventId(outputData.getEventId());
+    viewModel.setMessage("Food alert reported successfully.");
+    viewModel.setSuccess(true);
+  }
 
-    @Override
-    public void prepareFailView(String errorMessage) {
-        viewModel.setReportId("");
-        viewModel.setEventId("");
-        viewModel.setMessage(errorMessage);
-        viewModel.setSuccess(false);
-    }
+  @Override
+  public void prepareFailView(String errorMessage) {
+    viewModel.setReportId("");
+    viewModel.setEventId("");
+    viewModel.setMessage(errorMessage);
+    viewModel.setSuccess(false);
+  }
 }

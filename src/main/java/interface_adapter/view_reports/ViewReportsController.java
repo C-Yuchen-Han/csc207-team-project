@@ -8,18 +8,18 @@ import use_case.view_reports.ViewReportsInputData;
  */
 public class ViewReportsController {
 
-    private final ViewReportsInputBoundary interactor;
+  private final ViewReportsInputBoundary interactor;
 
-    public ViewReportsController(
-            ViewReportsInputBoundary interactor) {
-        this.interactor = interactor;
-    }
+  public ViewReportsController(
+      ViewReportsInputBoundary interactor) {
+    this.interactor = interactor;
+  }
 
-    public void execute(String eventId) {
+  public void execute(String eventId) {
 
-        ViewReportsInputData inputData =
-                new ViewReportsInputData(eventId);
+    ViewReportsInputData inputData =
+        new ViewReportsInputData(eventId);
 
-        interactor.execute(inputData);
-    }
+    interactor.execute(inputData);
+  }
 }

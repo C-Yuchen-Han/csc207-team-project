@@ -5,5 +5,5 @@ package use_case.view_reports;
  */
 public interface ViewReportsOutputBoundary {
 
-    void prepareSuccessView(ViewReportsOutputData outputData);
+  void prepareSuccessView(ViewReportsOutputData outputData);
 }

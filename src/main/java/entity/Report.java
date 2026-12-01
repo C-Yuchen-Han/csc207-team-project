@@ -7,43 +7,43 @@ import java.time.LocalDateTime;
  */
 public class Report {
 
-    private final String reportId;
-    private final String eventId;
-    private final ReportReason reason;
-    private final String customReason;
-    private final LocalDateTime reportedAt;
+  private final String reportId;
+  private final String eventId;
+  private final ReportReason reason;
+  private final String customReason;
+  private final LocalDateTime reportedAt;
 
-    public Report(
-            String reportId,
-            String eventId,
-            ReportReason reason,
-            String customReason,
-            LocalDateTime reportedAt) {
+  public Report(
+      String reportId,
+      String eventId,
+      ReportReason reason,
+      String customReason,
+      LocalDateTime reportedAt) {
 
-        this.reportId = reportId;
-        this.eventId = eventId;
-        this.reason = reason;
-        this.customReason = customReason;
-        this.reportedAt = reportedAt;
-    }
+    this.reportId = reportId;
+    this.eventId = eventId;
+    this.reason = reason;
+    this.customReason = customReason;
+    this.reportedAt = reportedAt;
+  }
 
-    public String getReportId() {
-        return reportId;
-    }
+  public String getReportId() {
+    return reportId;
+  }
 
-    public String getEventId() {
-        return eventId;
-    }
+  public String getEventId() {
+    return eventId;
+  }
 
-    public ReportReason getReason() {
-        return reason;
-    }
+  public ReportReason getReason() {
+    return reason;
+  }
 
-    public String getCustomReason() {
-        return customReason;
-    }
+  public String getCustomReason() {
+    return customReason;
+  }
 
-    public LocalDateTime getReportedAt() {
-        return reportedAt;
-    }
+  public LocalDateTime getReportedAt() {
+    return reportedAt;
+  }
 }

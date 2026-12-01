@@ -5,13 +5,13 @@ package use_case.view_reports;
  */
 public class ViewReportsInputData {
 
-    private final String eventId;
+  private final String eventId;
 
-    public ViewReportsInputData(String eventId) {
-        this.eventId = eventId;
-    }
+  public ViewReportsInputData(String eventId) {
+    this.eventId = eventId;
+  }
 
-    public String getEventId() {
-        return eventId;
-    }
+  public String getEventId() {
+    return eventId;
+  }
 }

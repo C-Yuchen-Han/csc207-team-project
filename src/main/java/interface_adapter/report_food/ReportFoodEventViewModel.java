@@ -5,40 +5,40 @@ package interface_adapter.report_food;
  */
 public class ReportFoodEventViewModel {
 
-    private String reportId = "";
-    private String eventId = "";
-    private String message = "";
-    private boolean success;
+  private String reportId = "";
+  private String eventId = "";
+  private String message = "";
+  private boolean success;
 
-    public String getReportId() {
-        return reportId;
-    }
+  public String getReportId() {
+    return reportId;
+  }
 
-    public void setReportId(String reportId) {
-        this.reportId = reportId;
-    }
+  public void setReportId(String reportId) {
+    this.reportId = reportId;
+  }
 
-    public String getEventId() {
-        return eventId;
-    }
+  public String getEventId() {
+    return eventId;
+  }
 
-    public void setEventId(String eventId) {
-        this.eventId = eventId;
-    }
+  public void setEventId(String eventId) {
+    this.eventId = eventId;
+  }
 
-    public String getMessage() {
-        return message;
-    }
+  public String getMessage() {
+    return message;
+  }
 
-    public void setMessage(String message) {
-        this.message = message;
-    }
+  public void setMessage(String message) {
+    this.message = message;
+  }
 
-    public boolean isSuccess() {
-        return success;
-    }
+  public boolean isSuccess() {
+    return success;
+  }
 
-    public void setSuccess(boolean success) {
-        this.success = success;
-    }
+  public void setSuccess(boolean success) {
+    this.success = success;
+  }
 }
