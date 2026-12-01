@@ -12,6 +12,8 @@ import entity.Subject;
 import interface_adapter.browse_food.BrowseFoodController;
 import interface_adapter.browse_food.BrowseFoodPresenter;
 import interface_adapter.browse_food.BrowseFoodViewModel;
+import interface_adapter.expire_food.ExpireFoodEventPresenter;
+import use_case.expire_food_event.ExpireFoodEventInteractor;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
@@ -19,12 +21,14 @@ import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import use_case.browse_food.BrowseFoodInteractor;
-import use_case.browse_food.FoodEventRepository;
 import use_case.generate_notification.GenerateNotificationInteractor;
 import use_case.manage_notification.ManageNotificationInteractor;
 import use_case.notification_preferences.NotificationPreferenceInteractor;
 import view.browse_food.BrowseFoodView;
 import view.notification.NotificationView;
+import data_access.JsonFoodEventRepository;
+import java.nio.file.Path;
+import java.nio.file.Files;
 
 
 /** Runs the browse food and notification use cases independently of unfinished features. */
@@ -56,10 +60,19 @@ public final class MainViewPreview {
       List<Building> buildings =
           buildingRepository.getAllBuildings();
 
-      // Create temporary food events for integration testing.
-      List<FoodEvent> previewEvents = createPreviewEvents(buildings);
+      // Create the shared persistent food event repository.
+      Path filePath = Path.of("food_data.json");
 
-      FoodEventRepository repository = () -> previewEvents;
+      boolean firstLaunch = !Files.exists(filePath);
+
+      JsonFoodEventRepository repository =
+              new JsonFoodEventRepository(filePath);
+
+      if (firstLaunch) {
+        for (FoodEvent event : createPreviewEvents(buildings)) {
+          repository.save(event);
+        }
+      }
 
       // Create the distance calculation service.
       OpenRouteServiceDistanceCalculator distanceCalculator =
@@ -77,8 +90,20 @@ public final class MainViewPreview {
               presenter,
               distanceCalculator);
 
+      ExpireFoodEventPresenter expirePresenter =
+              new ExpireFoodEventPresenter();
+
+      ExpireFoodEventInteractor expireInteractor =
+              new ExpireFoodEventInteractor(
+                      repository,
+                      expirePresenter
+              );
+
       BrowseFoodController controller =
-          new BrowseFoodController(interactor);
+              new BrowseFoodController(
+                      interactor,
+                      expireInteractor
+              );
 
       // Create and connect the Swing view.
       BrowseFoodView browseFoodView =
