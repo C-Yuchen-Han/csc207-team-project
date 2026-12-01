@@ -18,7 +18,6 @@ import javax.swing.ListCellRenderer;
 
 /**
  * Custom cell renderer for displaying notifications in a JList.
- *
  * Each notification displays its read status, associated food event title,
  * food types, building name, and creation time.
  */
@@ -44,7 +43,6 @@ public class NotificationCellRenderer
 
   /**
    * Constructs the notification cell renderer.
-   *
    * Initializes the labels and layout used to display each notification.
    */
   public NotificationCellRenderer() {
