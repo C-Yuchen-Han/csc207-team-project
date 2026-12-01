@@ -29,6 +29,11 @@ import view.notification.NotificationView;
 import data_access.JsonFoodEventRepository;
 import java.nio.file.Path;
 import java.nio.file.Files;
+import interface_adapter.report_food.ReportFoodEventController;
+import interface_adapter.report_food.ReportFoodEventPresenter;
+import interface_adapter.report_food.ReportFoodEventViewModel;
+import use_case.report_food_event.ReportFoodEventInteractor;
+import view.report_food.ReportFoodEventView;
 
 
 /** Runs the browse food and notification use cases independently of unfinished features. */
@@ -103,6 +108,28 @@ public final class MainViewPreview {
               new BrowseFoodController(
                       interactor,
                       expireInteractor
+              );
+
+      // Create and connect the report food event use case.
+      ReportFoodEventViewModel reportViewModel =
+              new ReportFoodEventViewModel();
+
+      ReportFoodEventPresenter reportPresenter =
+              new ReportFoodEventPresenter(reportViewModel);
+
+      ReportFoodEventInteractor reportInteractor =
+              new ReportFoodEventInteractor(
+                      repository,
+                      reportPresenter
+              );
+
+      ReportFoodEventController reportController =
+              new ReportFoodEventController(reportInteractor);
+
+      ReportFoodEventView reportView =
+              new ReportFoodEventView(
+                      reportController,
+                      reportViewModel
               );
 
       // Create and connect the Swing view.
