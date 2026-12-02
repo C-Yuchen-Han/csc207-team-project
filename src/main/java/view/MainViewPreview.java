@@ -5,6 +5,9 @@ import entity.*;
 import interface_adapter.browse_food.BrowseFoodController;
 import interface_adapter.browse_food.BrowseFoodPresenter;
 import interface_adapter.browse_food.BrowseFoodViewModel;
+import interface_adapter.create_food.CreateFoodController;
+import interface_adapter.create_food.CreateFoodPresenter;
+import interface_adapter.create_food.CreateFoodViewModel;
 import interface_adapter.expire_food.ExpireFoodEventPresenter;
 import interface_adapter.manage_notification.ManageNotificationController;
 import interface_adapter.manage_notification.ManageNotificationPresenter;
@@ -19,12 +22,15 @@ import interface_adapter.view_reports.ViewReportsController;
 import interface_adapter.view_reports.ViewReportsPresenter;
 import interface_adapter.view_reports.ViewReportsViewModel;
 import use_case.browse_food.BrowseFoodInteractor;
+import use_case.create_food.CreateFoodInteractor;
 import use_case.expire_food_event.ExpireFoodEventInteractor;
+import use_case.generate_notification.GenerateNotificationInteractor;
 import use_case.manage_notification.ManageNotificationInteractor;
 import use_case.notification_preferences.NotificationPreferenceInteractor;
 import use_case.report_food_event.ReportFoodEventInteractor;
 import use_case.view_reports.ViewReportsInteractor;
 import view.browse_food.BrowseFoodView;
+import view.create_food.CreateFoodView;
 import view.notification.NotificationView;
 import view.report_food.ReportFoodEventView;
 
@@ -163,7 +169,47 @@ public final class MainViewPreview {
       NotificationView notificationView =
               createNotificationView(buildings);
 
-      frame.setContentPane(new MainView(browseFoodView, notificationView));
+      // Create Food ViewModel and Presenter
+      CreateFoodViewModel createViewModel =
+              new CreateFoodViewModel();
+
+      CreateFoodPresenter createPresenter =
+              new CreateFoodPresenter(createViewModel);
+
+      // Create Notification dependencies
+      InMemoryNotificationPreferenceRepository preferenceRepository =
+              new InMemoryNotificationPreferenceRepository();
+
+      InMemoryNotificationRepository notificationRepository =
+              new InMemoryNotificationRepository();
+
+      GenerateNotificationInteractor notificationInteractor =
+              new GenerateNotificationInteractor(
+                      preferenceRepository,
+                      notificationRepository
+              );
+
+      // Create Food Interactor
+      CreateFoodInteractor createInteractor =
+              new CreateFoodInteractor(
+                      repository,
+                      createPresenter,
+                      notificationInteractor
+              );
+
+      // Create Food Controller
+      CreateFoodController createController =
+              new CreateFoodController(createInteractor);
+
+      // Create Food View
+      CreateFoodView createFoodView =
+              new CreateFoodView(
+                      buildings,
+                      createController,
+                      createViewModel
+              );
+
+      frame.setContentPane(new MainView(browseFoodView, notificationView, createFoodView));
       frame.setSize(1000, 650);
       frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
       frame.setLocationRelativeTo(null);

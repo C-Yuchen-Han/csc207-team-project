@@ -3,7 +3,8 @@ package use_case.create_food;
 import entity.FoodEvent;
 import java.time.LocalDateTime;
 import java.util.UUID;
-import use_case.generate_notification.GenerateNotificationInteractor;
+import use_case.generate_notification.GenerateNotificationInputBoundary;
+import use_case.generate_notification.GenerateNotificationInputData;
 
 /**
  * Interactor responsible for creating food events.
@@ -12,7 +13,7 @@ public class CreateFoodInteractor implements CreateFoodInputBoundary {
 
   private final CreateFoodDataAccessInterface dataAccess;
   private final CreateFoodOutputBoundary presenter;
-  private final GenerateNotificationInteractor notificationInteractor;
+  private final GenerateNotificationInputBoundary notificationInteractor;
 
   /**
    * Construct a CreateFoodInteractor object.
@@ -24,7 +25,7 @@ public class CreateFoodInteractor implements CreateFoodInputBoundary {
   public CreateFoodInteractor(
             CreateFoodDataAccessInterface dataAccess,
             CreateFoodOutputBoundary presenter,
-            GenerateNotificationInteractor notificationInteractor) {
+            GenerateNotificationInputBoundary notificationInteractor) {
     this.dataAccess = dataAccess;
     this.presenter = presenter;
     this.notificationInteractor = notificationInteractor;
@@ -82,7 +83,9 @@ public class CreateFoodInteractor implements CreateFoodInputBoundary {
     dataAccess.save(event);
 
     // Generate notification
-    notificationInteractor.generateNotification(event);
+    GenerateNotificationInputData notificationInputData =
+            new GenerateNotificationInputData(event);
+    notificationInteractor.execute(notificationInputData);
 
     // Return success result
     CreateFoodOutputData outputData =
