@@ -1,6 +1,7 @@
 package use_case.expire_food_event;
 
 import entity.FoodEvent;
+
 import java.util.List;
 
 /**
@@ -8,7 +9,7 @@ import java.util.List;
  */
 public interface ExpireFoodEventDataAccessInterface {
 
-    List<FoodEvent> getAllActiveEvents();
+  List<FoodEvent> getAllActiveEvents();
 
-    void removeFromActiveListings(String eventId);
+  void removeFromActiveListings(String eventId);
 }

@@ -20,7 +20,6 @@ public class MainView extends JPanel {
   private static final String DISCOVER = "discover";
   private static final String PUBLISH = "publish";
   private static final String NOTIFICATIONS = "notifications";
-  private static final String REPORTS = "reports";
 
   private final CardLayout cardLayout = new CardLayout();
   private final JPanel contentPanel = new JPanel(cardLayout);
@@ -42,14 +41,14 @@ public class MainView extends JPanel {
   public MainView(JPanel browseFoodView, JPanel notificationView) {
     setLayout(new BorderLayout());
     contentPanel.add(browseFoodView, DISCOVER);
-    contentPanel.add(createPlaceholder("Input Food"), PUBLISH);
+    contentPanel.add(createPlaceholder(), PUBLISH);
     contentPanel.add(notificationView, NOTIFICATIONS);
-    contentPanel.add(createPlaceholder("Reports"), REPORTS);
     add(createSidebar(), BorderLayout.WEST);
     add(contentPanel, BorderLayout.CENTER);
     cardLayout.show(contentPanel, DISCOVER);
   }
 
+  @SuppressWarnings("checkstyle:Indentation")
   private JPanel createSidebar() {
     JPanel sidebar = new JPanel();
     sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
@@ -67,16 +66,15 @@ public class MainView extends JPanel {
     JButton discoverButton = createNavButton("Discover", true);
     JButton publishButton = createNavButton("Input Food", false);
     JButton notificationsButton = createNavButton("Notifications", false);
-    JButton reportsButton = createNavButton("Reports", false);
     JButton[] buttons = {
-        discoverButton, publishButton, notificationsButton, reportsButton
+            discoverButton, publishButton,
+            notificationsButton
     };
 
     discoverButton.addActionListener(event -> navigate(DISCOVER, discoverButton, buttons));
     publishButton.addActionListener(event -> navigate(PUBLISH, publishButton, buttons));
     notificationsButton.addActionListener(event ->
         navigate(NOTIFICATIONS, notificationsButton, buttons));
-    reportsButton.addActionListener(event -> navigate(REPORTS, reportsButton, buttons));
 
     for (JButton button : buttons) {
       sidebar.add(button);
@@ -110,10 +108,10 @@ public class MainView extends JPanel {
     }
   }
 
-  private JPanel createPlaceholder(String title) {
+  private JPanel createPlaceholder() {
     JPanel panel = new JPanel(new BorderLayout());
     panel.setBackground(new Color(245, 248, 253));
-    JLabel label = new JLabel(title);
+    JLabel label = new JLabel("Input Food");
     label.setFont(new Font("SansSerif", Font.BOLD, 24));
     label.setForeground(NAVY);
     label.setHorizontalAlignment(JLabel.CENTER);

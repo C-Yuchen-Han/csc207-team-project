@@ -5,11 +5,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import entity.Building;
+import use_case.browse_food.BuildingRepository;
+
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
-import use_case.browse_food.BuildingRepository;
 
 /**
  * Loads building information from a JSON resource file.

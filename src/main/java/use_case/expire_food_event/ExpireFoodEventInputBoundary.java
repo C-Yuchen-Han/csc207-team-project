@@ -5,5 +5,5 @@ package use_case.expire_food_event;
  */
 public interface ExpireFoodEventInputBoundary {
 
-    void execute(ExpireFoodEventInputData inputData);
+  void execute(ExpireFoodEventInputData inputData);
 }

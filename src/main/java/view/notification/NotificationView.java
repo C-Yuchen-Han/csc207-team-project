@@ -1,15 +1,16 @@
 
 package view.notification;
 
-import entity.FoodEvent;
-import entity.Location;
-import entity.Notification;
+import entity.Building;
+import interface_adapter.manage_notification.ManageNotificationController;
+import interface_adapter.manage_notification.ManageNotificationViewModel;
+import interface_adapter.manage_notification.NotificationDisplayData;
+import interface_adapter.notification_preferences.NotificationPreferenceController;
+import interface_adapter.notification_preferences.NotificationPreferenceViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
@@ -22,34 +23,28 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
 import javax.swing.ListSelectionModel;
-import use_case.manage_notification.ManageNotificationInteractor;
-import use_case.notification_preferences.NotificationPreferenceInteractor;
-import entity.Building;
 
 /**
  * Main view for managing notifications and notification preferences.
  *
- * The view contains two tabs: My Notifications and Preferences.
+ * <p>The view contains two tabs: My Notifications and Preferences.
  * The notifications tab displays a list of notifications and the
  * details of the selected food event. Users can mark notifications
- * as read or delete them.
+ * as read or delete them.</p>
  */
 public class NotificationView extends JPanel {
 
   private static final Color BACKGROUND = new Color(245, 248, 253);
   private static final Color NAVY = new Color(22, 40, 78);
   private static final Color MUTED = new Color(99, 113, 135);
-  private static final Color BLUE = new Color(45, 120, 235);
 
-  private static final DateTimeFormatter DATE_FORMATTER =
-          DateTimeFormatter.ofPattern("MMM d, yyyy h:mm a");
+  private final ManageNotificationController manageController;
+  private final ManageNotificationViewModel viewModel;
 
-  private final ManageNotificationInteractor manageInteractor;
-
-  private final DefaultListModel<Notification> notificationListModel =
+  private final DefaultListModel<NotificationDisplayData> notificationListModel =
           new DefaultListModel<>();
 
-  private final JList<Notification> notificationList =
+  private final JList<NotificationDisplayData> notificationList =
           new JList<>(notificationListModel);
 
   private final JPanel detailsPanel = new JPanel();
@@ -71,16 +66,21 @@ public class NotificationView extends JPanel {
   /**
    * Constructs the notification view.
    *
-   * @param manageInteractor the interactor for managing notifications
-   * @param preferenceInteractor the interactor for managing preferences
+   * @param manageController the controller for managing notifications
+   * @param viewModel the view model containing notification display data
+   * @param preferenceController the controller for managing preferences
+   * @param preferenceViewModel the view model containing notification preferences
    * @param buildings the available campus buildings
    */
   public NotificationView(
-          ManageNotificationInteractor manageInteractor,
-          NotificationPreferenceInteractor preferenceInteractor,
+          ManageNotificationController manageController,
+          ManageNotificationViewModel viewModel,
+          NotificationPreferenceController preferenceController,
+          NotificationPreferenceViewModel preferenceViewModel,
           List<Building> buildings) {
 
-    this.manageInteractor = manageInteractor;
+    this.manageController = manageController;
+    this.viewModel = viewModel;
 
     setLayout(new BorderLayout());
     setBackground(BACKGROUND);
@@ -94,7 +94,8 @@ public class NotificationView extends JPanel {
     tabbedPane.addTab(
             "Preferences",
             new NotificationPreferenceView(
-                    preferenceInteractor,
+                    preferenceController,
+                    preferenceViewModel,
                     buildings));
 
     tabbedPane.addChangeListener(event -> {
@@ -104,6 +105,10 @@ public class NotificationView extends JPanel {
     });
 
     add(tabbedPane, BorderLayout.CENTER);
+
+    // Listen for changes in the notification view model.
+    viewModel.addPropertyChangeListener(
+            event -> updateNotificationList());
 
     refreshNotifications();
   }
@@ -260,9 +265,12 @@ public class NotificationView extends JPanel {
   /**
    * Displays the details of the selected notification.
    *
-   * @param notification the selected notification, or null if none is selected
+   * @param notification the selected notification display data,
+   *                     or null if none is selected
    */
-  private void showNotificationDetails(Notification notification) {
+  private void showNotificationDetails(
+          NotificationDisplayData notification) {
+
     if (notification == null) {
       titleLabel.setText("Select a notification");
       descriptionLabel.setText("");
@@ -277,29 +285,13 @@ public class NotificationView extends JPanel {
       return;
     }
 
-    FoodEvent foodEvent = notification.getFoodEvent();
-    Location location = foodEvent.getLocation();
-
-    titleLabel.setText(foodEvent.getTitle());
-    descriptionLabel.setText(foodEvent.getDescription());
-
-    locationLabel.setText(
-            location.getBuilding().getBuildingName()
-                    + ", Room " + location.getRoomNumber());
-
-    foodTypeLabel.setText(
-            foodEvent.getFoodTypes().toString());
-
-    subjectLabel.setText(
-            foodEvent.getRelatedSubjects().toString());
-
-    registrationLabel.setText(
-            foodEvent.isRegistrationRequired()
-                    ? "Required"
-                    : "Not required");
-
-    createdAtLabel.setText(
-            notification.getCreatedAt().format(DATE_FORMATTER));
+    titleLabel.setText(notification.getTitle());
+    descriptionLabel.setText(notification.getDescription());
+    locationLabel.setText(notification.getLocation());
+    foodTypeLabel.setText(notification.getFoodTypes());
+    subjectLabel.setText(notification.getRelatedSubjects());
+    registrationLabel.setText(notification.getRegistration());
+    createdAtLabel.setText(notification.getCreatedAt());
 
     markAsReadButton.setEnabled(!notification.isRead());
     deleteButton.setEnabled(true);
@@ -308,31 +300,29 @@ public class NotificationView extends JPanel {
   /**
    * Marks the currently selected notification as read.
    *
-   * Updates the repository through the manage notification interactor
-   * and refreshes the notification list.
+   * <p>The request is sent through the controller.
+   * The presenter subsequently updates the view model.</p>
    */
   private void markSelectedAsRead() {
-    Notification selected =
+    NotificationDisplayData selected =
             notificationList.getSelectedValue();
 
     if (selected == null) {
       return;
     }
 
-    manageInteractor.markAsRead(
+    manageController.markAsRead(
             selected.getNotificationId());
-
-    refreshNotifications();
   }
 
   /**
    * Deletes the currently selected notification.
    *
-   * Updates the repository through the manage notification interactor
-   * and refreshes the notification list.
+   * <p>The request is sent through the controller after
+   * the user confirms the deletion.</p>
    */
   private void deleteSelectedNotification() {
-    Notification selected =
+    NotificationDisplayData selected =
             notificationList.getSelectedValue();
 
     if (selected == null) {
@@ -349,26 +339,31 @@ public class NotificationView extends JPanel {
       return;
     }
 
-    manageInteractor.deleteNotification(
+    manageController.deleteNotification(
             selected.getNotificationId());
-
-    refreshNotifications();
   }
 
   /**
-   * Reloads notifications from the repository.
-   *
-   * The first notification is selected automatically when the list
-   * is not empty. If no notifications exist, the details panel
-   * displays its empty selection state.
+   * Requests the latest notifications through the controller.
    */
   public void refreshNotifications() {
+    manageController.getNotifications();
+  }
+
+  /**
+   * Updates the notification list using the latest view model data.
+   *
+   * <p>The first notification is selected automatically when the list
+   * is not empty. If no notifications exist, the details panel
+   * displays its empty selection state.</p>
+   */
+  private void updateNotificationList() {
     notificationListModel.clear();
 
-    List<Notification> notifications =
-            manageInteractor.getNotifications();
+    List<NotificationDisplayData> notifications =
+            viewModel.getNotifications();
 
-    for (Notification notification : notifications) {
+    for (NotificationDisplayData notification : notifications) {
       notificationListModel.addElement(notification);
     }
 

@@ -1,15 +1,11 @@
 
 package view.notification;
 
-import entity.FoodEvent;
-import entity.Location;
-import entity.Notification;
+import interface_adapter.manage_notification.NotificationDisplayData;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
-import java.time.format.DateTimeFormatter;
-import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -19,11 +15,11 @@ import javax.swing.ListCellRenderer;
 /**
  * Custom cell renderer for displaying notifications in a JList.
  *
- * Each notification displays its read status, associated food event title,
- * food types, building name, and creation time.
+ * <p>Each notification displays its read status, associated food event
+ * title, food types, building name, and creation time.</p>
  */
 public class NotificationCellRenderer
-        extends JPanel implements ListCellRenderer<Notification> {
+        extends JPanel implements ListCellRenderer<NotificationDisplayData> {
 
   private static final Color SELECTED_BACKGROUND =
           new Color(229, 239, 255);
@@ -34,9 +30,6 @@ public class NotificationCellRenderer
 
   private static final Color MUTED = new Color(99, 113, 135);
 
-  private static final DateTimeFormatter TIME_FORMATTER =
-          DateTimeFormatter.ofPattern("MMM d, yyyy h:mm a");
-
   private final JLabel statusLabel = new JLabel();
   private final JLabel titleLabel = new JLabel();
   private final JLabel informationLabel = new JLabel();
@@ -44,7 +37,6 @@ public class NotificationCellRenderer
 
   /**
    * Constructs the notification cell renderer.
-   *
    * Initializes the labels and layout used to display each notification.
    */
   public NotificationCellRenderer() {
@@ -79,7 +71,7 @@ public class NotificationCellRenderer
    * Configures the component used to display a notification.
    *
    * @param list the list containing the notification
-   * @param notification the notification to display
+   * @param notification the notification display data
    * @param index the index of the notification
    * @param isSelected whether the notification is selected
    * @param cellHasFocus whether the notification cell has focus
@@ -87,14 +79,11 @@ public class NotificationCellRenderer
    */
   @Override
   public Component getListCellRendererComponent(
-          JList<? extends Notification> list,
-          Notification notification,
+          JList<? extends NotificationDisplayData> list,
+          NotificationDisplayData notification,
           int index,
           boolean isSelected,
           boolean cellHasFocus) {
-
-    FoodEvent event = notification.getFoodEvent();
-    Location location = event.getLocation();
 
     if (notification.isRead()) {
       statusLabel.setText("Read");
@@ -104,18 +93,15 @@ public class NotificationCellRenderer
       statusLabel.setForeground(BLUE);
     }
 
-    titleLabel.setText(event.getTitle());
+    titleLabel.setText(notification.getTitle());
 
-    String foodTypes = event.getFoodTypes().stream()
-            .map(Enum::name)
-            .collect(Collectors.joining(", "));
+    informationLabel.setText(
+            notification.getFoodTypes()
+                    + " · "
+                    + notification.getLocation().split(", Room")[0]
+    );
 
-    String buildingName = location.getBuilding().getBuildingName();
-
-    informationLabel.setText(foodTypes + " · " + buildingName);
-
-    timeLabel.setText(
-            notification.getCreatedAt().format(TIME_FORMATTER));
+    timeLabel.setText(notification.getCreatedAt());
 
     setBackground(isSelected
             ? SELECTED_BACKGROUND
@@ -123,7 +109,9 @@ public class NotificationCellRenderer
 
     setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(
-                    isSelected ? SELECTED_BACKGROUND : new Color(235, 238, 243)),
+                    isSelected
+                            ? SELECTED_BACKGROUND
+                            : new Color(235, 238, 243)),
             BorderFactory.createEmptyBorder(11, 13, 11, 13)));
 
     return this;

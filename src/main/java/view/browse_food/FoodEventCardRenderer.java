@@ -1,22 +1,13 @@
 package view.browse_food;
 
 import interface_adapter.browse_food.FoodEventDisplayData;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JPanel;
-import javax.swing.ListCellRenderer;
 
-/** Renders food events as rounded cards. */
+import javax.swing.*;
+import java.awt.*;
+
+/**
+ * Renders food events as rounded cards.
+ */
 public class FoodEventCardRenderer
     implements ListCellRenderer<FoodEventDisplayData> {
 
@@ -83,7 +74,9 @@ public class FoodEventCardRenderer
     return wrapper;
   }
 
-  /** Rounded background and border for an event card. */
+  /**
+   * Rounded background and border for an event card.
+   */
   private static class RoundedPanel extends JPanel {
     private final boolean selected;
 

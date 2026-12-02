@@ -5,5 +5,5 @@ package use_case.expire_food_event;
  */
 public interface ExpireFoodEventOutputBoundary {
 
-    void prepareSuccessView(ExpireFoodEventOutputData outputData);
+  void prepareSuccessView(ExpireFoodEventOutputData outputData);
 }

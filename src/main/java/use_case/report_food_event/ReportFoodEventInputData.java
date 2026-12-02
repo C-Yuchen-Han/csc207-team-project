@@ -7,29 +7,29 @@ import entity.ReportReason;
  */
 public class ReportFoodEventInputData {
 
-    private final String eventId;
-    private final ReportReason reason;
-    private final String customReason;
+  private final String eventId;
+  private final ReportReason reason;
+  private final String customReason;
 
-    public ReportFoodEventInputData(
-            String eventId,
-            ReportReason reason,
-            String customReason) {
-        this.eventId = eventId;
-        this.reason = reason;
-        this.customReason = customReason;
-    }
+  public ReportFoodEventInputData(
+      String eventId,
+      ReportReason reason,
+      String customReason) {
+    this.eventId = eventId;
+    this.reason = reason;
+    this.customReason = customReason;
+  }
 
-    public String getEventId() {
-        return eventId;
-    }
+  public String getEventId() {
+    return eventId;
+  }
 
-    public ReportReason getReason() {
-        return reason;
-    }
+  public ReportReason getReason() {
+    return reason;
+  }
 
-    public String getCustomReason() {
-        return customReason;
-    }
+  public String getCustomReason() {
+    return customReason;
+  }
 }
 

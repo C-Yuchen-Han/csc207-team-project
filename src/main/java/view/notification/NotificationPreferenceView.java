@@ -3,15 +3,16 @@ package view.notification;
 
 import entity.Building;
 import entity.FoodType;
-import entity.NotificationPreference;
 import entity.Subject;
+import interface_adapter.notification_preferences.NotificationPreferenceController;
+import interface_adapter.notification_preferences.NotificationPreferenceViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.beans.PropertyChangeListener;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -22,7 +23,6 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import use_case.notification_preferences.NotificationPreferenceInteractor;
 
 /**
  * View for configuring notification preferences.
@@ -35,7 +35,8 @@ public class NotificationPreferenceView extends JPanel {
   private static final Color NAVY = new Color(22, 40, 78);
   private static final Color MUTED = new Color(99, 113, 135);
 
-  private final NotificationPreferenceInteractor interactor;
+  private final NotificationPreferenceController controller;
+  private final NotificationPreferenceViewModel viewModel;
 
   private final Set<JCheckBox> foodTypeCheckBoxes = new HashSet<>();
   private final Set<JCheckBox> subjectCheckBoxes = new HashSet<>();
@@ -47,14 +48,17 @@ public class NotificationPreferenceView extends JPanel {
   /**
    * Constructs the notification preference view.
    *
-   * @param interactor the interactor for saving and retrieving preferences
+   * @param controller the controller for managing notification preferences
+   * @param viewModel the view model containing the current preferences
    * @param buildings the available campus buildings
    */
   public NotificationPreferenceView(
-          NotificationPreferenceInteractor interactor,
+          NotificationPreferenceController controller,
+          NotificationPreferenceViewModel viewModel,
           List<Building> buildings) {
 
-    this.interactor = interactor;
+    this.controller = controller;
+    this.viewModel = viewModel;
 
     setLayout(new BorderLayout(15, 15));
     setBackground(Color.WHITE);
@@ -87,6 +91,11 @@ public class NotificationPreferenceView extends JPanel {
 
     add(scrollPane, BorderLayout.CENTER);
     add(createSaveButton(), BorderLayout.SOUTH);
+
+    // Listen for preference updates from the ViewModel.
+    viewModel.addPropertyChangeListener(
+            event -> updatePreferencesFromViewModel()
+    );
 
     loadPreferences();
   }
@@ -202,8 +211,8 @@ public class NotificationPreferenceView extends JPanel {
 
   /**
    * Saves the selected options as the user's notification preferences.
-   * The selected options are converted into a NotificationPreference
-   * entity and passed to the preference interactor.
+   * The selected values are passed to the controller, which handles
+   * the use case execution.
    */
   private void savePreferences() {
     Set<FoodType> selectedFoodTypes = new HashSet<>();
@@ -232,14 +241,12 @@ public class NotificationPreferenceView extends JPanel {
       }
     }
 
-    NotificationPreference preference =
-            new NotificationPreference(
-                    selectedFoodTypes,
-                    selectedSubjects,
-                    selectedBuildings,
-                    noRegistrationCheckBox.isSelected());
-
-    interactor.savePreferences(preference);
+    controller.savePreferences(
+            selectedFoodTypes,
+            selectedSubjects,
+            selectedBuildings,
+            noRegistrationCheckBox.isSelected()
+    );
 
     JOptionPane.showMessageDialog(
             this,
@@ -249,39 +256,43 @@ public class NotificationPreferenceView extends JPanel {
   }
 
   /**
-   * Loads previously saved notification preferences.
-   * If no preferences have been saved, all options remain unselected.
+   * Requests the previously saved preferences through the controller.
+   * The presenter will update the ViewModel with the retrieved data.
    */
   private void loadPreferences() {
-    Optional<NotificationPreference> optionalPreference =
-            interactor.getPreferences();
+    controller.getPreferences();
+  }
 
-    if (optionalPreference.isEmpty()) {
-      return;
-    }
-
-    NotificationPreference preference = optionalPreference.get();
+  /**
+   * Updates the preference checkboxes using the data stored in the ViewModel.
+   */
+  private void updatePreferencesFromViewModel() {
+    Set<FoodType> selectedFoodTypes = viewModel.getFoodTypes();
+    Set<Subject> selectedSubjects = viewModel.getRelatedSubjects();
+    Set<String> selectedBuildings = viewModel.getBuildingNames();
 
     for (JCheckBox checkBox : foodTypeCheckBoxes) {
       checkBox.setSelected(
-              preference.getFoodTypes().contains(
-                      FoodType.valueOf(checkBox.getText())));
+              selectedFoodTypes.contains(
+                      FoodType.valueOf(checkBox.getText()))
+      );
     }
 
     for (JCheckBox checkBox : subjectCheckBoxes) {
       Subject subject =
               (Subject) checkBox.getClientProperty("subject");
 
-      checkBox.setSelected(
-              preference.getRelatedSubjects().contains(subject));
+      checkBox.setSelected(selectedSubjects.contains(subject));
     }
 
     for (JCheckBox checkBox : buildingCheckBoxes) {
       checkBox.setSelected(
-              preference.getBuildingNames().contains(checkBox.getText()));
+              selectedBuildings.contains(checkBox.getText())
+      );
     }
 
     noRegistrationCheckBox.setSelected(
-            preference.isNoRegistrationOnly());
+            viewModel.isNoRegistrationOnly()
+    );
   }
 }

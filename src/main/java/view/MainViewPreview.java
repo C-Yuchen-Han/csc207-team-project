@@ -1,30 +1,39 @@
 package view;
 
-import data_access.InMemoryNotificationPreferenceRepository;
-import data_access.InMemoryNotificationRepository;
-import data_access.JsonBuildingRepository;
-import data_access.OpenRouteServiceDistanceCalculator;
-import entity.Building;
-import entity.FoodEvent;
-import entity.FoodType;
-import entity.Location;
-import entity.Subject;
+import data_access.*;
+import entity.*;
 import interface_adapter.browse_food.BrowseFoodController;
 import interface_adapter.browse_food.BrowseFoodPresenter;
 import interface_adapter.browse_food.BrowseFoodViewModel;
+import interface_adapter.expire_food.ExpireFoodEventPresenter;
+import interface_adapter.manage_notification.ManageNotificationController;
+import interface_adapter.manage_notification.ManageNotificationPresenter;
+import interface_adapter.manage_notification.ManageNotificationViewModel;
+import interface_adapter.notification_preferences.NotificationPreferenceController;
+import interface_adapter.notification_preferences.NotificationPreferencePresenter;
+import interface_adapter.notification_preferences.NotificationPreferenceViewModel;
+import interface_adapter.report_food.ReportFoodEventController;
+import interface_adapter.report_food.ReportFoodEventPresenter;
+import interface_adapter.report_food.ReportFoodEventViewModel;
+import interface_adapter.view_reports.ViewReportsController;
+import interface_adapter.view_reports.ViewReportsPresenter;
+import interface_adapter.view_reports.ViewReportsViewModel;
+import use_case.browse_food.BrowseFoodInteractor;
+import use_case.expire_food_event.ExpireFoodEventInteractor;
+import use_case.manage_notification.ManageNotificationInteractor;
+import use_case.notification_preferences.NotificationPreferenceInteractor;
+import use_case.report_food_event.ReportFoodEventInteractor;
+import use_case.view_reports.ViewReportsInteractor;
+import view.browse_food.BrowseFoodView;
+import view.notification.NotificationView;
+import view.report_food.ReportFoodEventView;
+
+import javax.swing.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
-import javax.swing.JFrame;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import use_case.browse_food.BrowseFoodInteractor;
-import use_case.browse_food.FoodEventRepository;
-import use_case.generate_notification.GenerateNotificationInteractor;
-import use_case.manage_notification.ManageNotificationInteractor;
-import use_case.notification_preferences.NotificationPreferenceInteractor;
-import view.browse_food.BrowseFoodView;
-import view.notification.NotificationView;
 
 
 /** Runs the browse food and notification use cases independently of unfinished features. */
@@ -56,10 +65,19 @@ public final class MainViewPreview {
       List<Building> buildings =
           buildingRepository.getAllBuildings();
 
-      // Create temporary food events for integration testing.
-      List<FoodEvent> previewEvents = createPreviewEvents(buildings);
+      // Create the shared persistent food event repository.
+      Path filePath = Path.of("food_data.json");
 
-      FoodEventRepository repository = () -> previewEvents;
+      boolean firstLaunch = !Files.exists(filePath);
+
+      JsonFoodEventRepository repository =
+              new JsonFoodEventRepository(filePath);
+
+      if (firstLaunch) {
+        for (FoodEvent event : createPreviewEvents(buildings)) {
+          repository.save(event);
+        }
+      }
 
       // Create the distance calculation service.
       OpenRouteServiceDistanceCalculator distanceCalculator =
@@ -77,12 +95,69 @@ public final class MainViewPreview {
               presenter,
               distanceCalculator);
 
+      ExpireFoodEventPresenter expirePresenter =
+              new ExpireFoodEventPresenter();
+
+      ExpireFoodEventInteractor expireInteractor =
+              new ExpireFoodEventInteractor(
+                      repository,
+                      expirePresenter
+              );
+
       BrowseFoodController controller =
-          new BrowseFoodController(interactor);
+              new BrowseFoodController(
+                      interactor,
+                      expireInteractor
+              );
+
+      // Create and connect the report food event use case.
+      ReportFoodEventViewModel reportViewModel =
+              new ReportFoodEventViewModel();
+
+      ReportFoodEventPresenter reportPresenter =
+              new ReportFoodEventPresenter(reportViewModel);
+
+      ReportFoodEventInteractor reportInteractor =
+              new ReportFoodEventInteractor(
+                      repository,
+                      reportPresenter
+              );
+
+      ReportFoodEventController reportController =
+              new ReportFoodEventController(reportInteractor);
+
+      ReportFoodEventView reportView =
+              new ReportFoodEventView(
+                      reportController,
+                      reportViewModel
+              );
+
+      // Create and connect the view reports use case.
+      ViewReportsViewModel viewReportsViewModel =
+              new ViewReportsViewModel();
+
+      ViewReportsPresenter viewReportsPresenter =
+              new ViewReportsPresenter(viewReportsViewModel);
+
+      ViewReportsInteractor viewReportsInteractor =
+              new ViewReportsInteractor(
+                      repository,
+                      viewReportsPresenter
+              );
+
+      ViewReportsController viewReportsController =
+              new ViewReportsController(viewReportsInteractor);
 
       // Create and connect the Swing view.
       BrowseFoodView browseFoodView =
-          new BrowseFoodView(viewModel, controller, buildings);
+              new BrowseFoodView(
+                      viewModel,
+                      controller,
+                      buildings,
+                      reportView,
+                      viewReportsController,
+                      viewReportsViewModel
+              );
 
       // Create and connect the notification view.
       NotificationView notificationView =
@@ -110,8 +185,6 @@ public final class MainViewPreview {
 
   /**
    * Creates the notification view and its required dependencies.
-   * Creates shared in-memory repositories for notification preferences
-   * and notifications, then initializes the corresponding interactors.
    *
    * @param buildings the available campus buildings
    * @return the configured notification view
@@ -119,27 +192,57 @@ public final class MainViewPreview {
   private static NotificationView createNotificationView(
           List<Building> buildings) {
 
+    // Create shared repositories.
     InMemoryNotificationPreferenceRepository preferenceRepository =
             new InMemoryNotificationPreferenceRepository();
 
     InMemoryNotificationRepository notificationRepository =
             new InMemoryNotificationRepository();
 
-    GenerateNotificationInteractor generateNotificationInteractor =
-            new GenerateNotificationInteractor(
-                    preferenceRepository,
-                    notificationRepository);
+    // Create ManageNotification ViewModel and Presenter.
+    ManageNotificationViewModel manageViewModel =
+            new ManageNotificationViewModel();
 
-    ManageNotificationInteractor manageNotificationInteractor =
-            new ManageNotificationInteractor(notificationRepository);
+    ManageNotificationPresenter managePresenter =
+            new ManageNotificationPresenter(manageViewModel);
 
+    // Create ManageNotification Use Case.
+    ManageNotificationInteractor manageInteractor =
+            new ManageNotificationInteractor(
+                    notificationRepository,
+                    managePresenter
+            );
+
+    // Create ManageNotification Controller.
+    ManageNotificationController manageController =
+            new ManageNotificationController(manageInteractor);
+
+    // Create NotificationPreference ViewModel and Presenter.
+    NotificationPreferenceViewModel preferenceViewModel =
+            new NotificationPreferenceViewModel();
+
+    NotificationPreferencePresenter preferencePresenter =
+            new NotificationPreferencePresenter(preferenceViewModel);
+
+    // Create NotificationPreference Use Case.
     NotificationPreferenceInteractor preferenceInteractor =
-            new NotificationPreferenceInteractor(preferenceRepository);
+            new NotificationPreferenceInteractor(
+                    preferenceRepository,
+                    preferencePresenter
+            );
 
+    // Create NotificationPreference Controller.
+    NotificationPreferenceController preferenceController =
+            new NotificationPreferenceController(preferenceInteractor);
+
+    // Create and return the notification view.
     return new NotificationView(
-            manageNotificationInteractor,
-            preferenceInteractor,
-            buildings);
+            manageController,
+            manageViewModel,
+            preferenceController,
+            preferenceViewModel,
+            buildings
+    );
   }
 
   /**
