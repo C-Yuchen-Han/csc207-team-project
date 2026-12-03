@@ -53,11 +53,17 @@ public class CreateFoodInteractor implements CreateFoodInputBoundary {
       return;
     }
 
-    // Check expiration time
+    // Check if expiration time is null
+    if (inputData.getExpiresAt() == null) {
+      presenter.prepareFailView(
+              "Expiration time cannot be empty");
+      return;
+    }
+
+    // Check if expiration time is in future
     LocalDateTime createdAt = LocalDateTime.now();
 
-    if (inputData.getExpiresAt() == null
-                || !inputData.getExpiresAt().isAfter(createdAt)) {
+    if (!inputData.getExpiresAt().isAfter(createdAt)) {
       presenter.prepareFailView(
                     "Expiration time must be in the future");
       return;
