@@ -15,9 +15,11 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
 
 /**
  * Repository for storing food events and reports
@@ -123,16 +125,38 @@ public class JsonFoodEventRepository implements
   }
 
   private void saveToFile() {
-    StoredData data = new StoredData(
-        foodEvents, reports
-    );
+    StoredData data = new StoredData(foodEvents, reports);
+    Path tempFile = null;
 
-    try (Writer writer = Files.newBufferedWriter(filePath)) {
-      gson.toJson(data, writer);
+    try {
+      Path target = filePath.toAbsolutePath();
+
+      tempFile = Files.createTempFile(
+          target.getParent(), "food_data_", ".tmp");
+
+      try (Writer writer = Files.newBufferedWriter(tempFile)) {
+        gson.toJson(data, writer);
+      }
+
+      Files.move(
+          tempFile,
+          target,
+          StandardCopyOption.REPLACE_EXISTING,
+          StandardCopyOption.ATOMIC_MOVE
+      );
+
     } catch (IOException e) {
       throw new IllegalStateException(
           "Failed to save food event data.", e
       );
+    } finally {
+      if (tempFile != null) {
+        try {
+          Files.deleteIfExists(tempFile);
+        } catch (IOException e) {
+          // Temporary file cleanup failed.
+        }
+      }
     }
   }
 

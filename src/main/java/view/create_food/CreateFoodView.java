@@ -129,8 +129,11 @@ public class CreateFoodView extends JPanel {
     addFormRow(form, "Room Number:", roomField, 38);
     addFormRow(form, "Food Type:", foodTypeBox, 38);
     addFormRow(form, "Related Subject:", subjectBox, 38);
-    addFormRow(form, "Expiration (MM-dd HH:mm):",
-            expirationField, 38);
+    addFormRow(form, "Expiration (Optional):",
+        expirationField, 38);
+
+    expirationField.setToolTipText(
+        "Format: MM-dd HH:mm. Leave blank for 2 hours.");
     addFormRow(form, "Registration:", registrationBox, 38);
 
     add(form, BorderLayout.CENTER);
@@ -152,10 +155,20 @@ public class CreateFoodView extends JPanel {
   }
 
   private LocalDateTime getExpirationTime() {
+    String text = expirationField.getText().trim();
+
+    if (text.isEmpty()) {
+      return null;
+    }
+
     int year = LocalDateTime.now().getYear();
+
     DateTimeFormatter formatter =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    String input = year + "-" + expirationField.getText().trim();
+        DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
+            .withResolverStyle(
+                java.time.format.ResolverStyle.STRICT);
+
+    String input = year + "-" + text;
 
     return LocalDateTime.parse(input, formatter);
   }
