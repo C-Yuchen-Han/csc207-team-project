@@ -310,4 +310,88 @@ public class CreateFoodInteractorTest {
         savedEvent[0].getExpiresAt()
     );
   }
+
+  @Test
+  void testNullTitle() {
+    CreateFoodInputData inputData = new CreateFoodInputData(
+        null,
+        "Free pizza at UofT",
+        null,
+        Set.of(),
+        Set.of(),
+        false,
+        LocalDateTime.now().plusDays(1)
+    );
+
+    final FoodEvent[] savedEvent = {null};
+
+    CreateFoodDataAccessInterface dataAccess =
+        event -> savedEvent[0] = event;
+
+    final String[] errorMessage = {null};
+
+    CreateFoodOutputBoundary presenter =
+        new CreateFoodOutputBoundary() {
+          @Override
+          public void prepareSuccessView(
+              CreateFoodOutputData outputData) {
+          }
+
+          @Override
+          public void prepareFailView(String message) {
+            errorMessage[0] = message;
+          }
+        };
+
+    CreateFoodInteractor interactor =
+        new CreateFoodInteractor(dataAccess, presenter, null);
+
+    interactor.execute(inputData);
+
+    assertEquals("Title cannot be empty", errorMessage[0]);
+    assertNull(savedEvent[0]);
+  }
+
+  @Test
+  void testNullBuilding() {
+    Location location = new Location(null, "1170");
+
+    CreateFoodInputData inputData = new CreateFoodInputData(
+        "Free Pizza",
+        "Free pizza at UofT",
+        location,
+        Set.of(),
+        Set.of(),
+        false,
+        LocalDateTime.now().plusDays(1)
+    );
+
+    final FoodEvent[] savedEvent = {null};
+
+    CreateFoodDataAccessInterface dataAccess =
+        event -> savedEvent[0] = event;
+
+    final String[] errorMessage = {null};
+
+    CreateFoodOutputBoundary presenter =
+        new CreateFoodOutputBoundary() {
+          @Override
+          public void prepareSuccessView(
+              CreateFoodOutputData outputData) {
+          }
+
+          @Override
+          public void prepareFailView(String message) {
+            errorMessage[0] = message;
+          }
+        };
+
+    CreateFoodInteractor interactor =
+        new CreateFoodInteractor(dataAccess, presenter, null);
+
+    interactor.execute(inputData);
+
+    assertEquals("Location is required", errorMessage[0]);
+    assertNull(savedEvent[0]);
+  }
 }

@@ -24,9 +24,12 @@ import interface_adapter.view_reports.ViewReportsViewModel;
 import use_case.browse_food.BrowseFoodInteractor;
 import use_case.create_food.CreateFoodInteractor;
 import use_case.expire_food_event.ExpireFoodEventInteractor;
+import use_case.generate_notification.GenerateNotificationInputBoundary;
 import use_case.generate_notification.GenerateNotificationInteractor;
 import use_case.manage_notification.ManageNotificationInteractor;
+import use_case.manage_notification.NotificationRepository;
 import use_case.notification_preferences.NotificationPreferenceInteractor;
+import use_case.notification_preferences.NotificationPreferenceRepository;
 import use_case.report_food_event.ReportFoodEventInteractor;
 import use_case.view_reports.ViewReportsInteractor;
 import view.browse_food.BrowseFoodView;
@@ -165,9 +168,32 @@ public final class MainViewPreview {
                       viewReportsViewModel
               );
 
-      // Create and connect the notification view.
+
+      // Create shared persistent notification repositories.
+      NotificationRepository notificationRepository =
+              new JsonNotificationRepository(
+                      Path.of("data", "notifications.json")
+              );
+
+      NotificationPreferenceRepository preferenceRepository =
+              new JsonNotificationPreferenceRepository(
+                      Path.of("data", "notification_preferences.json")
+              );
+      // Create GenerateNotification use case and inject the shared repositories..
+      GenerateNotificationInputBoundary notificationInteractor =
+              new GenerateNotificationInteractor(
+                      preferenceRepository,
+                      notificationRepository
+              );
+
+      // Create and connect the notification view using the shared repositories.
       NotificationView notificationView =
-              createNotificationView(buildings);
+              createNotificationView(
+                      buildings,
+                      notificationRepository,
+                      preferenceRepository
+              );
+
 
       // Create Food ViewModel and Presenter
       CreateFoodViewModel createViewModel =
@@ -176,18 +202,7 @@ public final class MainViewPreview {
       CreateFoodPresenter createPresenter =
               new CreateFoodPresenter(createViewModel);
 
-      // Create Notification dependencies
-      InMemoryNotificationPreferenceRepository preferenceRepository =
-              new InMemoryNotificationPreferenceRepository();
 
-      InMemoryNotificationRepository notificationRepository =
-              new InMemoryNotificationRepository();
-
-      GenerateNotificationInteractor notificationInteractor =
-              new GenerateNotificationInteractor(
-                      preferenceRepository,
-                      notificationRepository
-              );
 
       // Create Food Interactor
       CreateFoodInteractor createInteractor =
@@ -233,17 +248,14 @@ public final class MainViewPreview {
    * Creates the notification view and its required dependencies.
    *
    * @param buildings the available campus buildings
+   * @param notificationRepository the repository used to store and retrieve notifications
+   * @param preferenceRepository the repository used to store and retrieve notification preferences
    * @return the configured notification view
    */
   private static NotificationView createNotificationView(
-          List<Building> buildings) {
-
-    // Create shared repositories.
-    InMemoryNotificationPreferenceRepository preferenceRepository =
-            new InMemoryNotificationPreferenceRepository();
-
-    InMemoryNotificationRepository notificationRepository =
-            new InMemoryNotificationRepository();
+          List<Building> buildings,
+          NotificationRepository notificationRepository,
+          NotificationPreferenceRepository preferenceRepository) {
 
     // Create ManageNotification ViewModel and Presenter.
     ManageNotificationViewModel manageViewModel =
