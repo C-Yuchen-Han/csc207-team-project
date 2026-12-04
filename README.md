@@ -48,9 +48,7 @@ As a UofT student, I want to post some free food events on campus, so that other
 events and enjoy free food.
 
 ### User Story 4
-As a UofT student, I want to report a Food Alert when I notice an issue with its food status or information, so that other users
-can stay informed about its current availability. I also want Food Alerts to be automatically removed from active listings after
-two hours, so that I do not see outdated food offers.
+As a UofT student, I want to report a Food Alert when I notice inaccurate information or changes in food availability, and view reports submitted by other students, so that I can stay informed about its current availability. I also want expired Food Alerts to be automatically removed from active listings, so that I do not see outdated food offers. Food Alerts expire after two hours by default unless a custom expiration time is specified.
 
 ---
 
@@ -115,24 +113,28 @@ Main Success Scenario:
 
 1. The student opens the Create Food Event page.
 
-2. The student enters event title, description, location, food types, related subjects, registration requirement,
-and expiration time.
+2. The student enters the event title, description, location, food types, related subjects, and registration requirement.
+   The student may optionally specify a custom expiration time.
 
-3. The student submits the form.
+4. The student submits the form.
 
-4. The system validates the input information.
+5. The system validates the input information.
 
-5. The system generates a unique event ID and records the creation time.
+6. The system generates a unique event ID and records the creation time.
 
-6. The system creates and saves the FoodEvent.
+7. The system creates and saves the FoodEvent.
 
-7. The system displays a success message.
+8. The system displays a success message.
 
 Alternative Flows:
 
 1. Invalid input: The system displays message that title cannot be empty or location is required, and does not create the event.
 
 2. Invalid expiration time: The system displays message that expiration time must be in the future and not create the event.
+
+3. No expiration time specified: The system sets the expiration time to two hours after the event is created.
+
+4. Invalid expiration time format: The system displays an error message and asks the student to enter a valid expiration time.
 
 
 ### Use Case 4:Report a Food Alert
