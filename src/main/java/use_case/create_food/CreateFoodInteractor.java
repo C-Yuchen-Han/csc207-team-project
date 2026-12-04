@@ -53,13 +53,17 @@ public class CreateFoodInteractor implements CreateFoodInputBoundary {
       return;
     }
 
-    // Check expiration time
+    // Determine expiration time
     LocalDateTime createdAt = LocalDateTime.now();
+    LocalDateTime expiresAt = inputData.getExpiresAt();
 
-    if (inputData.getExpiresAt() == null
-                || !inputData.getExpiresAt().isAfter(createdAt)) {
+    if (expiresAt == null) {
+      expiresAt = createdAt.plusHours(2);
+    }
+
+    if (!expiresAt.isAfter(createdAt)) {
       presenter.prepareFailView(
-                    "Expiration time must be in the future");
+          "Expiration time must be in the future");
       return;
     }
 
@@ -76,7 +80,7 @@ public class CreateFoodInteractor implements CreateFoodInputBoundary {
                 inputData.getRelatedSubjects(),
                 inputData.isRegistrationRequired(),
                 createdAt,
-                inputData.getExpiresAt()
+                expiresAt
     );
 
     // Save the event

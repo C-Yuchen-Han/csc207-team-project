@@ -248,5 +248,66 @@ public class CreateFoodInteractorTest {
 
         // Verify notification was triggered.
         assertSame(savedEvent[0], notifiedEvent[0]);
+
+      // Verify custom expiration time is preserved.
+      assertEquals(
+          inputData.getExpiresAt(),
+          savedEvent[0].getExpiresAt()
+      );
     }
+
+  @Test
+  void testDefaultExpirationTime() {
+    Building building =
+        new Building("001", "Bahen Centre", 43.66, -79.39);
+
+    Location location = new Location(building, "1170");
+
+    CreateFoodInputData inputData = new CreateFoodInputData(
+        "Free Pizza",
+        "Free pizza at UofT",
+        location,
+        Set.of(),
+        Set.of(),
+        false,
+        null
+    );
+
+    final FoodEvent[] savedEvent = {null};
+
+    CreateFoodDataAccessInterface dataAccess =
+        event -> savedEvent[0] = event;
+
+    CreateFoodOutputBoundary presenter =
+        new CreateFoodOutputBoundary() {
+          @Override
+          public void prepareSuccessView(
+              CreateFoodOutputData outputData) {
+          }
+
+          @Override
+          public void prepareFailView(String message) {
+            throw new AssertionError(message);
+          }
+        };
+
+    GenerateNotificationInputBoundary notificationInteractor =
+        data -> {};
+
+    CreateFoodInteractor interactor =
+        new CreateFoodInteractor(
+            dataAccess,
+            presenter,
+            notificationInteractor
+        );
+
+    interactor.execute(inputData);
+
+    assertNotNull(savedEvent[0]);
+
+    assertEquals(
+        savedEvent[0].getCreatedAt().plusHours(2),
+        savedEvent[0].getExpiresAt()
+    );
+  }
 }
