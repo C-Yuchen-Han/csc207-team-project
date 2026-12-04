@@ -7,6 +7,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,10 +23,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ExpireFoodEventInteractorTest {
 
+  private static final Clock FIXED_CLOCK = Clock.fixed(
+      Instant.parse("2026-12-03T14:00:00Z"),
+      ZoneOffset.UTC
+  );
+
+  private static final LocalDateTime NOW =
+      LocalDateTime.now(FIXED_CLOCK);
+
   private static class FakeDataAccess
       implements ExpireFoodEventDataAccessInterface {
     private final List<FoodEvent> activeEvents;
     private final List<String> removedEventIds = new ArrayList<>();
+
 
     FakeDataAccess(List<FoodEvent> activeEvents) {
       this.activeEvents = activeEvents;
@@ -63,7 +75,7 @@ public class ExpireFoodEventInteractorTest {
         Set.of(FoodType.SNACK),
         Set.of(Subject.COMPUTER_SCIENCE),
         false,
-        LocalDateTime.now().minusHours(1),
+        NOW.minusHours(1),
         expiresAt
     );
   }
@@ -71,14 +83,15 @@ public class ExpireFoodEventInteractorTest {
   @Test
   void testExpiredEventIsRemoved() {
     FoodEvent expiredEvent =
-        createEvent("001", LocalDateTime.now().minusMinutes(10));
+        createEvent("001", NOW.minusMinutes(10));
 
     FakeDataAccess dataAccess =
         new FakeDataAccess(List.of(expiredEvent));
     FakePresenter presenter = new FakePresenter();
 
     ExpireFoodEventInteractor interactor =
-        new ExpireFoodEventInteractor(dataAccess, presenter);
+        new ExpireFoodEventInteractor(
+            dataAccess, presenter, FIXED_CLOCK);
 
     interactor.execute(new ExpireFoodEventInputData());
 
@@ -89,14 +102,15 @@ public class ExpireFoodEventInteractorTest {
   @Test
   void testUnexpiredEventIsNotRemoved() {
     FoodEvent activeEvent =
-        createEvent("002", LocalDateTime.now().plusHours(1));
+        createEvent("002", NOW.plusHours(1));
 
     FakeDataAccess dataAccess =
         new FakeDataAccess(List.of(activeEvent));
     FakePresenter presenter = new FakePresenter();
 
     ExpireFoodEventInteractor interactor =
-        new ExpireFoodEventInteractor(dataAccess, presenter);
+        new ExpireFoodEventInteractor(
+            dataAccess, presenter, FIXED_CLOCK);
 
     interactor.execute(new ExpireFoodEventInputData());
 
@@ -113,7 +127,45 @@ public class ExpireFoodEventInteractorTest {
     FakePresenter presenter = new FakePresenter();
 
     ExpireFoodEventInteractor interactor =
-        new ExpireFoodEventInteractor(dataAccess, presenter);
+        new ExpireFoodEventInteractor(
+            dataAccess, presenter, FIXED_CLOCK);
+
+    interactor.execute(new ExpireFoodEventInputData());
+
+    assertTrue(dataAccess.removedEventIds.isEmpty());
+    assertTrue(presenter.successCalled);
+  }
+
+  @Test
+  void testEventExpiringExactlyNowIsRemoved() {
+    FoodEvent event = createEvent("004", NOW);
+
+    FakeDataAccess dataAccess =
+        new FakeDataAccess(List.of(event));
+    FakePresenter presenter = new FakePresenter();
+
+    ExpireFoodEventInteractor interactor =
+        new ExpireFoodEventInteractor(
+            dataAccess, presenter, FIXED_CLOCK);
+
+    interactor.execute(new ExpireFoodEventInputData());
+
+    assertEquals(List.of("004"), dataAccess.removedEventIds);
+    assertTrue(presenter.successCalled);
+  }
+
+  @Test
+  void testEventExpiringOneSecondLaterIsNotRemoved() {
+    FoodEvent event =
+        createEvent("005", NOW.plusSeconds(1));
+
+    FakeDataAccess dataAccess =
+        new FakeDataAccess(List.of(event));
+    FakePresenter presenter = new FakePresenter();
+
+    ExpireFoodEventInteractor interactor =
+        new ExpireFoodEventInteractor(
+            dataAccess, presenter, FIXED_CLOCK);
 
     interactor.execute(new ExpireFoodEventInputData());
 

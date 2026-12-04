@@ -17,7 +17,11 @@ import java.util.Set;
 import entity.Report;
 import entity.ReportReason;
 
+import java.io.IOException;
+import java.util.stream.Stream;
+
 import static org.junit.jupiter.api.Assertions.*;
+
 
 public class JsonFoodEventRepositoryTest {
 
@@ -135,5 +139,38 @@ public class JsonFoodEventRepositoryTest {
         assertEquals(0, newRepository.getAllActiveEvents().size());
 
         assertNull(newRepository.getFoodEventById("001"));
+    }
+
+    @Test
+    void testNoTemporaryFilesRemainAfterSave() throws IOException {
+        Path filePath = tempDir.resolve("food_data.json");
+
+        JsonFoodEventRepository repository =
+            new JsonFoodEventRepository(filePath);
+
+        repository.save(createTestEvent());
+
+        assertTrue(Files.exists(filePath));
+
+        try (Stream<Path> files = Files.list(tempDir)) {
+            assertEquals(1, files.count());
+        }
+    }
+
+    @Test
+    void testSaveFailsWhenParentDirectoryDoesNotExist() {
+        Path filePath = tempDir
+            .resolve("missing_directory")
+            .resolve("food_data.json");
+
+        JsonFoodEventRepository repository =
+            new JsonFoodEventRepository(filePath);
+
+        assertThrows(
+            IllegalStateException.class,
+            () -> repository.save(createTestEvent())
+        );
+
+        assertFalse(Files.exists(filePath));
     }
 }
