@@ -172,5 +172,25 @@ public class ExpireFoodEventInteractorTest {
     assertTrue(dataAccess.removedEventIds.isEmpty());
     assertTrue(presenter.successCalled);
   }
+
+  @Test
+  void testDefaultConstructor() {
+    FoodEvent expiredEvent = createEvent(
+        "006", LocalDateTime.now().minusDays(1));
+
+    FakeDataAccess dataAccess =
+        new FakeDataAccess(List.of(expiredEvent));
+
+    FakePresenter presenter = new FakePresenter();
+
+    ExpireFoodEventInteractor interactor =
+        new ExpireFoodEventInteractor(
+            dataAccess, presenter);
+
+    interactor.execute(new ExpireFoodEventInputData());
+
+    assertEquals(List.of("006"), dataAccess.removedEventIds);
+    assertTrue(presenter.successCalled);
+  }
 }
 
