@@ -1,8 +1,8 @@
-# Project Name
+`# Project Name
 Free Food Reporter
 
-## Team Information
-[//]: # (todo)
+## Team 10:
+
 
 ### Team Members
 - Lucy Wang
@@ -52,9 +52,32 @@ As a UofT student, I want to report a Food Alert when I notice inaccurate inform
 
 ---
 
+
+## MVP Scope
+
+The minimum viable product includes the following core features:
+
+- Browse available free food events and filter them by keyword,
+  food type, building, related subject, registration requirements,
+  and walking distance.
+- Create and publish free food events with customizable expiration times.
+- Save notification preferences and receive in-app notifications
+  for matching food events.
+- Submit and view reports about inaccurate or unavailable food events.
+- Automatically remove expired food events from active listings.
+- Persist application data locally across sessions.
+
+### Future Extensions
+
+- Automatic discovery of free food events from campus websites.
+- Interactive campus map displaying food event locations.
+- User accounts and centralized data storage.
+- Real-time synchronization across multiple users.
+
+
 ## Use Cases
 
-### Use Case 1
+### Use Case 1: Browse Food Event
 Main Success Scenario:
 
 1. The student opens the free food event search page.
@@ -243,9 +266,9 @@ The system closes the confirmation panel and keeps the selected notification unc
 
 ---
 
-## Minimal Viable Product (MVP)
+## Minimal Viable Product (MVP) 
 
-| Team Member | MVP Use Case |
+| Use case lead | MVP Use Case |
 |-------------|--------------|
 | Lucy | Filter and search for events |
 | Yuchen | Receive & Manage Personalized notification |
@@ -256,6 +279,7 @@ The system closes the confirmation panel and keeps the selected notification unc
 ---
 
 ## Entities
+A detailed UML diagram for all the entities is shown in the following section.
 
 ### Entity 1: FoodEvent
 The entity includes relevant features of an event, 
@@ -265,11 +289,18 @@ including the given title, its location, the food types, and time that it's adde
 The entity includes information about the location, including the descriptions and 
 the latitude and longitude coordinates. 
 
-### Entity 3:Report
+### Entity 3: Building
+
+The entity represents a campus building with a unique identifier,
+a building name, and geographic coordinates. Building information is used to identify event locations
+and calculate walking distances between campus buildings
+through the OpenRouteService API.
+
+### Entity 4: Report
 The entity includes information about a report submitted by a user, including the 
 report reason, an optional custom description, and the time the report is submitted.
 
-### Entity 4:Notification
+### Entity 5: Notification
 The entity includes information about notification, including notification's id, the food event,
 the time that food event is created, and whether the food event is read. 
 
@@ -281,11 +312,21 @@ related subject, building name and whether the registration is required.
 
 ## API Usage
 
-**API Name:**
+**API Name:** HeiGIT OpenRouteService (ORS)
 
-**Documentation:** [Link]
+**Documentation:** [OpenRouteService API Documentation](https://playground.heigit.org/)
 
 **How it is used in the program:**
+- The API calculates walking distances between the user's selected starting building and the locations of free food events using their latitude and longitude coordinates.
+- The returned distances are used in the Browse Food use case to filter events within the user's specified maximum walking distance, instead of using straight-line distances.
+- Other filtering criteria are cheaper to check so are evaluated before distance filtering to minimize unnecessary API calls.
+- The API implementation is separated from the core business logic through the `DistanceCalculator` interface, so it can follow Clean Architecture and the DIP.
+- The API key is stored in an environment variable (`ORS_API_KEY`) rather than being hardcoded into the source code to make the uasge more secure.
+
+**Implementation Status:**
+
+The API is integrated into the Browse Food use case.
+An integration test is provided in `OpenRouteServiceDistanceCalculatorTest.java`.
 
 ---
 
@@ -293,20 +334,23 @@ related subject, building name and whether the registration is required.
 
 ### UML Class Diagram
 
-UML Class Diagram of Entity
+UML Class Diagram of all entities in the project:
 
-![Entity Class Diagram](entity-diagram.png)
+![Entity Class Diagram](diagrams/entity-diagram.png)
+
+UML of the Browse Food use case:
+![browse-food-uml.png](diagrams/browse-food-uml.png)
 
 ### Sequence Diagrams
-
+Browse Food use case:
+![browse_food_sequence.png](diagrams/browse_food_sequence.png)
 ---
 
 ## How to Run
 
-[Instructions for running the program.]
+To run the program, to have correct access to the HeiGIT API, refer to the API section for obtaining an API key.
+Configure the `ORS_API_KEY` environment variable in the IntelliJ run configuration.
+Make sure you have the required tools listed in [pom.xml](pom.xml). 
+Then, navigate to [MainViewPreview.java](src/main/java/view/MainViewPreview.java). The program could be run from right clicking and selecting run from this file.
 
 ---
-
-## Notes
-
-[Any additional project information.]
