@@ -78,7 +78,7 @@ Alternative Flows:
 3. No available events: The system displays a message that there are currently no available free food events.
 
 
-### Use Case 2
+### Use Case 2: Generate Notification 
 1. The student opens the notification page.
 
 2. The system shows the available options and the student’s current preferences (if any).
@@ -137,7 +137,7 @@ Alternative Flows:
 4. Invalid expiration time format: The system displays an error message and asks the student to enter a valid expiration time.
 
 
-### Use Case 4:Report a Food Alert
+### Use Case 4: Report a Food Alert
 Primary Actor: Uoft Students
 Preconditions:
 The Food Alert exists in the system.
@@ -179,7 +179,7 @@ The original Food Alert information remains unchanged.
 
 The Food Alert remains visible to other users.
 
-### Use Case 5:Automatically Expire a Food Alert
+### Use Case 5: Automatically Expire a Food Alert
 Primary Actor: System
 Preconditions:
 
@@ -212,6 +212,35 @@ Extensions:
 Postconditions:
 The Food Alert is no longer displayed in active listings.
 
+
+### Use Case 6: Manage Notifications
+Main Success Scenario:
+
+1. The student opens the notification page.
+
+2. The system displays the student's available notifications.
+
+3. The student selects a notification.
+
+4. The student chooses to mark the selected notification as read.
+
+5. The system updates the notification's read status and refreshes the notification list.
+
+6. The student chooses to delete a notification.
+
+7. The system removes the selected notification from the notification list.
+
+Alternative Flows:
+
+2a. The student has no notifications.
+The system displays an empty notification list. The use case ends.
+
+4a. The selected notification is already read.
+The system already disabled the "Mark as Read" button for the selected notification. The system keeps its read status unchanged.
+
+6a. The student selects "No" in the delete confirmation panel.
+The system closes the confirmation panel and keeps the selected notification unchanged. The notification list remains unchanged.
+
 ---
 
 ## Minimal Viable Product (MVP)
@@ -219,7 +248,7 @@ The Food Alert is no longer displayed in active listings.
 | Team Member | MVP Use Case |
 |-------------|--------------|
 | Lucy | Filter and search for events |
-| Yuchen | Receive Personalized notification |
+| Yuchen | Receive & Manage Personalized notification |
 | Cynthia | Create and publish an event |
 | Anna | Report and Expire food event |
 
@@ -264,6 +293,9 @@ related subject, building name and whether the registration is required.
 
 ### UML Class Diagram
 
+UML Class Diagram of Entity
+
+![Entity Class Diagram](entity-diagram.png)
 
 ### Sequence Diagrams
 
