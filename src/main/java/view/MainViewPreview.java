@@ -21,6 +21,14 @@ import interface_adapter.report_food.ReportFoodEventViewModel;
 import interface_adapter.view_reports.ViewReportsController;
 import interface_adapter.view_reports.ViewReportsPresenter;
 import interface_adapter.view_reports.ViewReportsViewModel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import use_case.browse_food.BrowseFoodInteractor;
 import use_case.create_food.CreateFoodInteractor;
 import use_case.expire_food_event.ExpireFoodEventInteractor;
@@ -37,12 +45,6 @@ import view.create_food.CreateFoodView;
 import view.notification.NotificationView;
 import view.report_food.ReportFoodEventView;
 
-import javax.swing.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Set;
 
 
 /** Runs the browse food and notification use cases independently of unfinished features. */

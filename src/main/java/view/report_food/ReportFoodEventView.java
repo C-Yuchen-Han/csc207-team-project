@@ -3,9 +3,14 @@ package view.report_food;
 import entity.ReportReason;
 import interface_adapter.report_food.ReportFoodEventController;
 import interface_adapter.report_food.ReportFoodEventViewModel;
+import java.awt.Component;
+import java.awt.GridLayout;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 
-import javax.swing.*;
-import java.awt.*;
 
 /**
  * View for reporting a food event.

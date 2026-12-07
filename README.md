@@ -304,7 +304,7 @@ changes in food availability. Each report is associated with a specific Food Ale
 The entity includes information about notification, including notification's id, the food event,
 the time that food event is created, and whether the food event is read. 
 
-### Entity 5:Notification Preference
+### Entity 6:Notification Preference
 The entity includes information about the user's notification preference, including food type,
 related subject, building name and whether the registration is required. 
 
@@ -370,11 +370,15 @@ UML of the Browse Food use case:
 
 UML of the Report Food Alert and View Reports use cases:
 
-![Report Food UML](diagrams/report-food-uml.png)
+![Report Food UML](diagrams/report-food-uml.svg)
 
-UML of the Expire Food Alert use case:
+UML of the Report Food Alert use case:
 
-![Expire Food UML](diagrams/expire-food-uml.png)
+![Report Food UML](diagrams/report-food-uml.svg)
+
+UML of the View Reports use case:
+
+![View Reports UML](diagrams/view-reports-uml.svg)
 
 ### Sequence Diagrams
 Browse Food use case:
@@ -382,11 +386,11 @@ Browse Food use case:
 
 Report Food Alert and View Reports use cases:
 
-![Report Food Sequence Diagram](diagrams/report-food-sequence.png)
+![Report Food Sequence Diagram](diagrams/report-food-sequence.svg)
 
 Expire Food Alert use case:
 
-![Expire Food Sequence Diagram](diagrams/expire-food-sequence.png)
+![Expire Food Sequence Diagram](diagrams/expire-food-sequence.svg)
 
 ---
 
