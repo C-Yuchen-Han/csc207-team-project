@@ -1,4 +1,4 @@
-`# Project Name
+# Project Name
 Free Food Reporter
 
 ## Team 10:
@@ -40,8 +40,7 @@ such as food type, location, and registration requirements, so that I can quickl
 to my preferences.
 
 ### User Story 2
-As a UofT student, I want to set my notification preferences in advance and receive an in-app notification with the event’s
-information when a newly published free food event matches my saved preferences, so that I do not miss relevant free food opportunities.
+As a UofT student, I want to set my notification preferences in advance, receive an in-app notification about matching free food event, and manage my notifications so that I do not miss relevant free food opportunities.
 
 ### User Story 3
 As a UofT student, I want to post some free food events on campus, so that other students can discover and participate in these 
@@ -49,6 +48,7 @@ events and enjoy free food.
 
 ### User Story 4
 As a UofT student, I want to report a Food Alert when I notice inaccurate information or changes in food availability, and view reports submitted by other students, so that I can stay informed about its current availability. I also want expired Food Alerts to be automatically removed from active listings, so that I do not see outdated food offers. Food Alerts expire after two hours by default unless a custom expiration time is specified.
+
 
 ---
 
@@ -63,6 +63,7 @@ The minimum viable product includes the following core features:
 - Create and publish free food events with customizable expiration times.
 - Save notification preferences and receive in-app notifications
   for matching food events.
+- Delete or mark as read the notifications. 
 - Submit and view reports about inaccurate or unavailable food events.
 - Automatically remove expired food events from active listings.
 - Persist application data locally across sessions.
@@ -101,7 +102,7 @@ Alternative Flows:
 3. No available events: The system displays a message that there are currently no available free food events.
 
 
-### Use Case 2: Generate Notification 
+### Use Case 2: Set Preference and Generate Notification 
 1. The student opens the notification page.
 
 2. The system shows the available options and the student’s current preferences (if any).
@@ -368,6 +369,14 @@ UML Class Diagram of all entities in the project:
 UML of the Browse Food use case:
 ![browse-food-uml.png](diagrams/browse-food-uml.png)
 
+UML of the Set Preferences and Receive Notifications use case:
+
+![Notification Generation UML](diagrams/notification-generation.png)
+
+UML of the Manage Notifications use case:
+
+![Manage Notifications UML](diagrams/manage-notifications.png)
+
 UML of the Report Food Alert and View Reports use cases:
 
 ![Report Food UML](diagrams/report-food-uml.png)
@@ -379,6 +388,14 @@ UML of the Expire Food Alert use case:
 ### Sequence Diagrams
 Browse Food use case:
 ![browse_food_sequence.png](diagrams/browse_food_sequence.png)
+
+Set Preferences and Receive Notifications use case:
+
+![Notification Generation Sequence Diagram](diagrams/notification-generation-sequence.png)
+
+Manage Notifications use case:
+
+![Manage Notifications Sequence Diagram](diagrams/manage-notifications-sequence.png)
 
 Report Food Alert and View Reports use cases:
 
