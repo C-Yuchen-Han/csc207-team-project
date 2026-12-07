@@ -370,11 +370,15 @@ UML of the Browse Food use case:
 
 UML of the Report Food Alert and View Reports use cases:
 
-![Report Food UML](diagrams/report-food-uml.png)
+![Report Food UML](diagrams/report-food-uml.svg)
 
-UML of the Expire Food Alert use case:
+UML of the Report Food Alert use case:
 
-![Expire Food UML](diagrams/expire-food-uml.png)
+![Report Food UML](diagrams/report-food-uml.svg)
+
+UML of the View Reports use case:
+
+![View Reports UML](diagrams/view-reports-uml.svg)
 
 ### Sequence Diagrams
 Browse Food use case:
@@ -382,11 +386,11 @@ Browse Food use case:
 
 Report Food Alert and View Reports use cases:
 
-![Report Food Sequence Diagram](diagrams/report-food-sequence.png)
+![Report Food Sequence Diagram](diagrams/report-food-sequence.svg)
 
 Expire Food Alert use case:
 
-![Expire Food Sequence Diagram](diagrams/expire-food-sequence.png)
+![Expire Food Sequence Diagram](diagrams/expire-food-sequence.svg)
 
 ---
 
