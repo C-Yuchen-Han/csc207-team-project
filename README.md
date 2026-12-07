@@ -161,79 +161,69 @@ Alternative Flows:
 
 
 ### Use Case 4: Report a Food Alert
-Primary Actor: Uoft Students
+Primary Actor:UofT Student
+
 Preconditions:
-The Food Alert exists in the system.
-The Food Alert is currently visible to the user.
-Trigger:
-The user notices an issue with a Food Alert and decides to report it.
+- The Food Alert exists in the system.
+- The Food Alert is visible in the active listings.
+
+Trigger: The student notices inaccurate information or changes in food availability and decides to report the Food Alert.
+
 Main Success Scenario:
 
-1. The user opens a Food Alert.
-
-2. The user selects the "Report" option.
-
-3. The system displays three report reasons: Incorrect food information, No longer available, Other
-
-4. The user selects a report reason.
-
-5. If the user selects "Other", the system allows the user to enter a custom reason.
-
-6. The user submits the report.
-
+1. The student opens a Food Alert.
+2. The student selects the "Report Food Alert" option.
+3. The system displays three report reasons: Incorrect food information, No longer available, and Other.
+4. The student selects a report reason.
+5. If the student selects "Other", the system allows the student to enter a custom reason.
+6. The student submits the report.
 7. The system validates the submitted report.
-
 8. The system creates and saves a Report associated with the Food Alert.
+9. The system displays a confirmation message.
+10. The system displays the Food Alert as reported and shows the associated reports in the event details.
+11. The Food Alert remains visible in the active listings.
 
-9. The system updates the Food Alert status to REPORTED.
+Alternative Flows:
+- 6a. The student cancels the report. The system closes the report dialog without saving a report.
+- 7a. The Food Alert no longer exists. The system displays an error message and does not save the report.
+- 7b. No report reason is selected. The system displays an error message.
+- 7c. The student selects "Other" without providing a custom reason. The system displays an error message asking the student to provide a reason.
 
-10. The system displays a confirmation message.
-
-11. The Food Alert remains visible to other users.
-Extensions:
-4a. The user selects "Other" but does not provide a reason, then submitted it.
-   4a1. The system displays an error message and asks the user to enter a reason.
 Postconditions:
-A Report record is stored and associated with the Food Alert.
+- A Report record is saved and associated with the Food Alert.
+- The Food Alert is displayed as reported.
+- The associated reports are available in the event details.
+- The original Food Alert information remains unchanged.
+- The Food Alert remains in the active listings until it expires.
 
-The Food Alert status is updated to REPORTED.
-
-The original Food Alert information remains unchanged.
-
-The Food Alert remains visible to other users.
 
 ### Use Case 5: Automatically Expire a Food Alert
 Primary Actor: System
+
 Preconditions:
+- Food Alerts have been successfully published.
+- Each newly published Food Alert has an expiration time, either two hours after creation by default or a custom expiration time specified by the student.
 
-The Food Alert has been successfully published.
-
-The Food Alert has a recorded publication time.
-
-The Food Alert is currently in the active listings.
-Trigger:
-Two hours have passed since the Food Alert was published.
+Trigger: The student browses or searches for available Food Alerts.
 
 Main Success Scenario:
-The system checks the publication time of active Food Alerts.
+1. The system checks all active Food Alerts before displaying the search results.
+2. The system compares each Food Alert's expiration time with the current time.
+3. The system identifies Food Alerts whose expiration times have been reached or passed.
+4. The system removes the expired Food Alerts from the active listings.
+5. The system saves the updated active listings.
+6. The system displays the remaining available Food Alerts that match the student's search criteria.
 
-The system compares each Food Alert's publication time with the current time.
+Alternative Flows:
+- 3a. A Food Alert has not reached its expiration time. The Food Alert remains in the active listings.
+- 3b. A Food Alert has no recorded expiration time. The system keeps the Food Alert in the active listings.
+- 3c. No Food Alerts have expired. The active listings remain unchanged, and the system continues processing the search.
 
-The system identifies Food Alerts that have been published for two hours or longer.
-
-The system removes the identified Food Alerts from the active listings.
-
-Extensions:
-
-3a. Less than two hours have passed since the Food Alert was published.
-
-   3a1. The Food Alert remains in the active listings.
-
-3b. The Food Alert has already been removed from the active listings.
-
-   3b1. The system skips the Food Alert.
 Postconditions:
-The Food Alert is no longer displayed in active listings.
+- Expired Food Alerts are removed from the active listings.
+- Unexpired Food Alerts remain available to students.
+- The removal of expired Food Alerts is persisted across application sessions.
+
 
 
 ### Use Case 6: Manage Notifications
@@ -264,6 +254,32 @@ The system already disabled the "Mark as Read" button for the selected notificat
 6a. The student selects "No" in the delete confirmation panel.
 The system closes the confirmation panel and keeps the selected notification unchanged. The notification list remains unchanged.
 
+### Use Case 7: View Reports
+
+Primary Actor: UofT Student
+
+Preconditions:
+- The Food Alert exists in the active listings.
+- The student can access the Food Alert details.
+
+Trigger: The student selects a Food Alert to view its details.
+
+Main Success Scenario:
+
+1. The student selects a Food Alert from the active listings.
+2. The system retrieves all reports associated with the selected Food Alert.
+3. The system displays the Food Alert details.
+4. The system displays the Food Alert status as "Reported".
+5. The system displays the associated reports, including their reasons, custom descriptions when applicable, and submission times.
+6. The student reviews the reports to stay informed about the current food availability.
+
+Alternative Flows:
+- 2a. No reports are associated with the selected Food Alert. The system displays "No reports yet."
+
+Postconditions:
+- The student can view the existing reports associated with the Food Alert.
+- The original Food Alert information and report records remain unchanged.
+
 ---
 
 ## Minimal Viable Product (MVP) 
@@ -273,7 +289,7 @@ The system closes the confirmation panel and keeps the selected notification unc
 | Lucy | Filter and search for events |
 | Yuchen | Receive & Manage Personalized notification |
 | Cynthia | Create and publish an event |
-| Anna | Report and Expire food event |
+| Anna | Report Food Alerts, View Reports, and Automatically Expire Food Alerts |
 
 
 ---
@@ -304,7 +320,7 @@ report reason, an optional custom description, and the time the report is submit
 The entity includes information about notification, including notification's id, the food event,
 the time that food event is created, and whether the food event is read. 
 
-### Entity 5:Notification Preference
+### Entity 6:Notification Preference
 The entity includes information about the user's notification preference, including food type,
 related subject, building name and whether the registration is required. 
 
