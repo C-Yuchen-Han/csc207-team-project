@@ -297,8 +297,8 @@ and calculate walking distances between campus buildings
 through the OpenRouteService API.
 
 ### Entity 4: Report
-The entity includes information about a report submitted by a user, including the 
-report reason, an optional custom description, and the time the report is submitted.
+The Report entity represents a report submitted by a student regarding inaccurate food information or 
+changes in food availability. Each report is associated with a specific Food Alert through its event ID.
 
 ### Entity 5: Notification
 The entity includes information about notification, including notification's id, the food event,
@@ -329,6 +329,33 @@ The API is integrated into the Browse Food use case.
 An integration test is provided in `OpenRouteServiceDistanceCalculatorTest.java`.
 
 ---
+## Data Persistence
+
+### Food Events and Reports
+
+The application uses JSON-based data persistence to preserve food events and reports across application sessions.
+
+**Storage Implementation:**
+
+- Food events and reports are stored locally in `food_data.json`.
+- The `JsonFoodEventRepository` uses the Gson library to serialize and deserialize data.
+- A custom `LocalDateTimeAdapter` handles the serialization and deserialization of date and time values.
+
+**Saving and Loading:**
+
+- Data is saved whenever a food event is created, a report is submitted, or an expired food event is removed.
+- Previously saved food events and reports are loaded when the repository is initialized.
+- Removed food events do not reappear after restarting the application.
+
+**Data Reliability:**
+
+The repository writes data to a temporary file before atomically replacing the original JSON file. This reduces the risk of file corruption caused by interrupted write operations.
+
+**Architecture:**
+
+The Repository Pattern separates data persistence from business logic. Use cases interact with the shared repository through their respective data access interfaces, supporting Clean Architecture and the Dependency Inversion Principle.
+
+---
 
 ## Design Diagrams
 
@@ -341,9 +368,26 @@ UML Class Diagram of all entities in the project:
 UML of the Browse Food use case:
 ![browse-food-uml.png](diagrams/browse-food-uml.png)
 
+UML of the Report Food Alert and View Reports use cases:
+
+![Report Food UML](diagrams/report-food-uml.png)
+
+UML of the Expire Food Alert use case:
+
+![Expire Food UML](diagrams/expire-food-uml.png)
+
 ### Sequence Diagrams
 Browse Food use case:
 ![browse_food_sequence.png](diagrams/browse_food_sequence.png)
+
+Report Food Alert and View Reports use cases:
+
+![Report Food Sequence Diagram](diagrams/report-food-sequence.png)
+
+Expire Food Alert use case:
+
+![Expire Food Sequence Diagram](diagrams/expire-food-sequence.png)
+
 ---
 
 ## How to Run
