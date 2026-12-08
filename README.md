@@ -132,7 +132,7 @@ The system does not match the event with the user, so no notification is added.
 The user’s notification list stays empty, and the use case ends.
 
 
-### Use Case 3
+### Use Case 3: Create Food Event
 Main Success Scenario:
 
 1. The student opens the Create Food Event page.
@@ -140,15 +140,15 @@ Main Success Scenario:
 2. The student enters the event title, description, location, food types, related subjects, and registration requirement.
    The student may optionally specify a custom expiration time.
 
-4. The student submits the form.
+3. The student submits the form.
 
-5. The system validates the input information.
+4. The system validates the input information.
 
-6. The system generates a unique event ID and records the creation time.
+5. The system generates a unique event ID and records the creation time.
 
-7. The system creates and saves the FoodEvent.
+6. The system creates and saves the FoodEvent.
 
-8. The system displays a success message.
+7. The system displays a success message.
 
 Alternative Flows:
 
@@ -369,6 +369,10 @@ UML Class Diagram of all entities in the project:
 UML of the Browse Food use case:
 ![browse-food-uml.png](diagrams/browse-food-uml.png)
 
+UML of the Create Food use case:
+
+![Create Food UML](diagrams/create-food-uml.png)
+
 UML of the Set Preferences and Receive Notifications use case:
 
 ![Notification Generation UML](diagrams/notification-generation.png)
@@ -392,6 +396,10 @@ UML of the View Reports use case:
 ### Sequence Diagrams
 Browse Food use case:
 ![browse_food_sequence.png](diagrams/browse_food_sequence.png)
+
+Create Food use case:
+
+![Create Food Sequence Diagram](diagrams/create_food_sequence.png)
 
 Set Preferences and Receive Notifications use case:
 
